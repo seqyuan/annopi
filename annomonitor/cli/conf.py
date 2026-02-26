@@ -31,6 +31,12 @@ def run_conf(pipeline_path: str, config_path: str, outdir: str):
         resources = task_def.get("resources", {})
         annotask_opts = task_def.get("annotask", {})
 
+        # Resolve ${config.*} references in annotask options
+        resolved_annotask_opts = {}
+        for k, v in annotask_opts.items():
+            resolved_annotask_opts[k] = resolver.resolve_string(str(v))
+        annotask_opts = resolved_annotask_opts
+
         expanded_params_list = resolver.expand(params)
 
         commands = []
