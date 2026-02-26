@@ -1,5 +1,7 @@
 import click
 
+from annomonitor.cli.conf import run_conf as _run_conf
+
 
 @click.group()
 @click.version_option(package_name="annomonitor")
@@ -14,7 +16,7 @@ def cli():
 @click.option("-o", "--outdir", default=".", help="Output directory")
 def conf(pipeline, config, outdir):
     """Generate execution scripts from pipeline and project config."""
-    click.echo(f"conf: pipeline={pipeline}, config={config}, outdir={outdir}")
+    _run_conf(pipeline, config, outdir)
 
 
 @cli.command()
@@ -24,7 +26,8 @@ def conf(pipeline, config, outdir):
 @click.option("--interval", default=30, help="Polling interval in seconds")
 def run(pipeline, config, outdir, interval):
     """Execute pipeline with DAG-based task scheduling."""
-    click.echo(f"run: pipeline={pipeline}, config={config}, interval={interval}")
+    from annomonitor.cli.run_cmd import run_pipeline as _run_pipeline
+    _run_pipeline(pipeline, config, outdir, interval)
 
 
 @cli.command()
@@ -32,4 +35,6 @@ def run(pipeline, config, outdir, interval):
 @click.option("--update", is_flag=True, help="Update latest version")
 def install(source, update):
     """Install task module from Git URL or local path."""
-    click.echo(f"install: source={source}, update={update}")
+    from annomonitor.modules.installer import Installer
+    installer = Installer()
+    installer.install(source, update)
