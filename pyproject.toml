@@ -1,0 +1,22 @@
+[project]
+name = "annomonitor"
+version = "0.1.0"
+description = "Bioinformatics workflow orchestration framework"
+requires-python = ">=3.10"
+dependencies = [
+    "click>=8.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+annomonitor = "annomonitor.cli.main:cli"
+
+[build-system]
+requires = ["poetry-core>=2.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
