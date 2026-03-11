@@ -24,6 +24,7 @@ class PipelineConfig:
     imports: list[str] = field(default_factory=list)
     tasks: dict[str, dict[str, Any]] = field(default_factory=dict)
     dependencies: dict[str, list[str]] = field(default_factory=dict)
+    deps: dict[str, str] = field(default_factory=dict)
 
 
 def parse_pipeline_config(path: Path) -> PipelineConfig:
@@ -40,4 +41,5 @@ def parse_pipeline_config(path: Path) -> PipelineConfig:
         imports=raw.get("imports", []),
         tasks=raw.get("tasks", {}),
         dependencies=raw.get("dependencies", {}),
+        deps=raw.get("deps", {}),
     )

@@ -45,3 +45,127 @@ def test_conf_output_dir_created(tmp_path):
     ])
     assert result.exit_code == 0
     assert (outdir / "shell").exists()
+
+
+def test_conf_validation_undeclared_deps(tmp_path):
+    """Test that conf exits with error when ${deps.xxx} is undeclared."""
+    runner = CliRunner()
+
+    # Create a pipeline with undeclared deps reference
+    pipeline_content = """
+name: test_pipeline
+version: 1.0.0
+tasks:
+  test_task:
+    command: ${deps.undeclared_tool}/run.sh
+    params:
+      output: /tmp/out
+"""
+    project_content = """
+Para:
+  project_id: TEST001
+sample:
+  - sample_name: S1
+"""
+
+    pipeline_file = tmp_path / "pipeline_bad.yml"
+    project_file = tmp_path / "project.yml"
+    pipeline_file.write_text(pipeline_content)
+    project_file.write_text(project_content)
+
+    result = runner.invoke(cli, [
+        "conf",
+        "-p", str(pipeline_file),
+        "-c", str(project_file),
+        "-o", str(tmp_path / "output"),
+    ])
+
+    assert result.exit_code == 1
+    assert "[ERROR]" in result.output
+    assert "undeclared_tool" in result.output
+    assert "is not declared" in result.output
+
+
+def test_conf_validation_invalid_config_ref(tmp_path):
+    """Test that conf exits with error when ${config.xxx} field not found."""
+    runner = CliRunner()
+
+    pipeline_content = """
+name: test_pipeline
+version: 1.0.0
+tasks:
+  test_task:
+    command: echo ${config.Para.nonexistent}
+"""
+    project_content = """
+Para:
+  project_id: TEST001
+"""
+
+    pipeline_file = tmp_path / "pipeline_bad.yml"
+    project_file = tmp_path / "project.yml"
+    pipeline_file.write_text(pipeline_content)
+    project_file.write_text(project_content)
+
+    result = runner.invoke(cli, [
+        "conf",
+        "-p", str(pipeline_file),
+        "-c", str(project_file),
+        "-o", str(tmp_path / "output"),
+    ])
+
+    assert result.exit_code == 1
+    assert "[ERROR]" in result.output
+    assert "Para.nonexistent" in result.output
+    assert "field not found" in result.output
+
+
+def test_conf_validation_invalid_sample_ref(tmp_path):
+    """Test that conf exits with error when ${sample.xxx} field not found."""
+    runner = CliRunner()
+
+    pipeline_content = """
+name: test_pipeline
+version: 1.0.0
+tasks:
+  test_task:
+    command: echo ${sample.nonexistent_field}
+"""
+    project_content = """
+sample:
+  - sample_name: S1
+  - sample_name: S2
+"""
+
+    pipeline_file = tmp_path / "pipeline_bad.yml"
+    project_file = tmp_path / "project.yml"
+    pipeline_file.write_text(pipeline_content)
+    project_file.write_text(project_content)
+
+    result = runner.invoke(cli, [
+        "conf",
+        "-p", str(pipeline_file),
+        "-c", str(project_file),
+        "-o", str(tmp_path / "output"),
+    ])
+
+    assert result.exit_code == 1
+    assert "[ERROR]" in result.output
+    assert "nonexistent_field" in result.output
+    assert "field not found in any sample" in result.output
+
+
+def test_conf_validation_success_output(tmp_path):
+    """Test that successful validation prints [CHECK] messages."""
+    runner = CliRunner()
+
+    result = runner.invoke(cli, [
+        "conf",
+        "-p", str(FIXTURE_DIR / "pipeline.yml"),
+        "-c", str(FIXTURE_DIR / "project.yml"),
+        "-o", str(tmp_path),
+    ])
+
+    assert result.exit_code == 0
+    assert "[CHECK]" in result.output
+    assert "... OK" in result.output

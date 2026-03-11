@@ -23,7 +23,11 @@ def parse_project_config(path: Path) -> ProjectConfig:
         raw = yaml.safe_load(f)
 
     samples = raw.get("sample", [])
-    comparisons = raw.get("cmp", {}).get("group", [])
+    cmp_raw = raw.get("cmp", {})
+    if isinstance(cmp_raw, list):
+        comparisons = cmp_raw
+    else:
+        comparisons = cmp_raw.get("group", [])
     params = raw.get("Para", {})
     combines = raw.get("Combine", [])
 

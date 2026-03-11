@@ -33,3 +33,15 @@ def test_parse_pipeline_imports():
 def test_parse_pipeline_file_not_found():
     with pytest.raises(FileNotFoundError):
         parse_pipeline_config(Path("nonexistent.yml"))
+
+
+def test_parse_pipeline_deps():
+    config = parse_pipeline_config(FIXTURE_DIR / "pipeline_with_deps.yml")
+    assert "cellranger" in config.deps
+    assert config.deps["cellranger"] == "/opt/cellranger-7.0.0"
+    assert config.deps["reference"] == "/data/refdata-gex-GRCh38-2020-A"
+
+
+def test_parse_pipeline_deps_default_empty():
+    config = parse_pipeline_config(FIXTURE_DIR / "pipeline.yml")
+    assert config.deps == {}

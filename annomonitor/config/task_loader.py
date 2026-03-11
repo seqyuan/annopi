@@ -41,7 +41,54 @@ class TaskLoader:
                 name = task_def.get("name", ref.path.split("/")[-1])
                 tasks[name] = task_def
 
-        # Priority 1: inline tasks (highest, overrides everything)
-        tasks.update(self.inline_tasks)
+        # Priority 2: local path references (between imports and pure inline)
+        for task_name, task_def in self.inline_tasks.items():
+            if isinstance(task_def, dict) and "path" in task_def:
+                path_dir = Path(task_def["path"])
+                task_yml = path_dir / "task.yml"
+                if not task_yml.exists():
+                    raise FileNotFoundError(
+                        f"Task '{task_name}': task.yml not found at {task_yml}"
+                    )
+                with open(task_yml) as f:
+                    loaded = yaml.safe_load(f)
+                # Inline fields (except 'path') override loaded task.yml
+                overrides = {k: v for k, v in task_def.items() if k != "path"}
+                loaded.update(overrides)
+                tasks[task_name] = loaded
+
+        # Priority 1: inline tasks without path (highest, overrides everything)
+        for task_name, task_def in self.inline_tasks.items():
+            if isinstance(task_def, dict) and "path" not in task_def:
+                tasks[task_name] = task_def
 
         return tasks
+
+    def collect_deps(self, pipeline_deps: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
+        """Collect deps from all loaded tasks and merge with pipeline deps.
+
+        Returns:
+            (merged_deps, source_map) where source_map tracks origin of each dep
+        """
+        merged_deps: dict[str, str] = {}
+        source_map: dict[str, str] = {}
+
+        # Collect from all loaded tasks
+        all_tasks = self.load_all()
+        for task_name, task_def in all_tasks.items():
+            task_deps = task_def.get("deps", [])
+            if isinstance(task_deps, list):
+                for dep_entry in task_deps:
+                    if isinstance(dep_entry, dict):
+                        name = dep_entry.get("name")
+                        default = dep_entry.get("default")
+                        if name and default and name not in merged_deps:
+                            merged_deps[name] = default
+                            source_map[name] = f"task.yml default ({task_name})"
+
+        # Apply pipeline overrides
+        for name, path in pipeline_deps.items():
+            merged_deps[name] = path
+            source_map[name] = "pipeline.yml"
+
+        return merged_deps, source_map
