@@ -37,8 +37,12 @@ def test_generate_local_wrapper(tmp_shell_dir):
     annotask_opts = {"lines": 2, "threads": 5, "project": "PM-001"}
     path = gen.generate_wrapper("2-0-qc", resources, annotask_opts)
     content = path.read_text()
-    assert "annotask" in content
+    # local 模式使用 `annotask local`，不带集群资源参数
+    assert "annotask local" in content
     assert "qsubsge" not in content
+    # local 模式不传 --cpu / --mem（这些是 qsubsge 专属参数）
+    assert "--cpu" not in content
+    assert "--mem" not in content
     assert "-l 2" in content
     assert "-t 5" in content
     assert "touch" in content
