@@ -5,7 +5,7 @@ from pathlib import Path
 
 import click
 
-from annomonitor.modules.namespace_resolver import ModuleRef, NamespaceResolver
+from annopi.modules.namespace_resolver import ModuleRef, NamespaceResolver
 
 
 class Installer:

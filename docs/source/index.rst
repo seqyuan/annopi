@@ -1,14 +1,14 @@
-annomonitor -- 生信分析流程编排框架
+annopi -- 生信分析流程编排框架
 ======================================
 
-annomonitor 是一个生物信息学分析流程编排框架。它使用 YAML 配置文件定义流程和任务，
+annopi 是一个生物信息学分析流程编排框架。它使用 YAML 配置文件定义流程和任务，
 通过 DAG（有向无环图）管理任务依赖关系，底层使用 `annotask <https://github.com/seqyuan/annotask>`_ 调度并行任务执行，
 支持本地和 SGE 集群两种执行模式。
 
 设计哲学
 --------
 
-annomonitor 的所有设计围绕三条铁律展开：
+annopi 的所有设计围绕三条铁律展开：
 
 **易** -- 所有设计以减少开发者和使用者的心智负担为前提。能少写一行配置就少写一行，能少记一个概念就少一个概念。
 
@@ -35,16 +35,16 @@ annomonitor 的所有设计围绕三条铁律展开：
 .. code-block:: bash
 
    # 1. 生成执行脚本（纯静态，可审查）
-   annomonitor conf -p pipeline.yml -c project.yml -o ./my_project
+   annopi conf -p pipeline.yml -c project.yml -o ./my_project
 
    # 2. 查看生成的脚本
    cat ./my_project/shell/1-0-alignment.sh
 
    # 3. 按 DAG 顺序动态调度执行
-   annomonitor run -p pipeline.yml -c project.yml -o ./my_project
+   annopi run -p pipeline.yml -c project.yml -o ./my_project
 
    # 4. 中断后断点续跑（自动跳过已完成任务）
-   annomonitor run -p pipeline.yml -c project.yml -o ./my_project
+   annopi run -p pipeline.yml -c project.yml -o ./my_project
 
 详细示例请参阅 :doc:`quickstart`。
 

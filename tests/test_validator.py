@@ -1,5 +1,5 @@
 import pytest
-from annomonitor.config.validator import Validator
+from annopi.config.validator import Validator
 
 
 def test_validate_task_format_missing_command():

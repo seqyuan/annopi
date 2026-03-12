@@ -1,0 +1,5 @@
+为了让task cmd的中 不出现具体的软件路径，
+软件地址可以放到pipline.yml里，以变量的形式传入 task的cmd
+
+
+

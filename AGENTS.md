@@ -1,19 +1,19 @@
-# annomonitor 流程设计快速参考
+# annopi 流程设计快速参考
 
-> 本文件供 AI agent 阅读，快速理解 annomonitor 的使用方法，以便为用户设计流程实例。
+> 本文件供 AI agent 阅读，快速理解 annopi 的使用方法，以便为用户设计流程实例。
 
 ## 一句话理解
 
-annomonitor 是生信流程编排框架：**写 YAML 配置 → 自动生成 shell 脚本 → 按 DAG 顺序执行**。
+annopi 是生信流程编排框架：**写 YAML 配置 → 自动生成 shell 脚本 → 按 DAG 顺序执行**。
 
 ## 工作流程
 
 ```bash
 # 1. 生成脚本（纯静态，可审查）
-annomonitor conf -p pipeline.yml -c project.yml -o ./output
+annopi conf -p pipeline.yml -c project.yml -o ./output
 
 # 2. 执行流程（按 DAG 调度）
-annomonitor run -p pipeline.yml -c project.yml -o ./output
+annopi run -p pipeline.yml -c project.yml -o ./output
 ```
 
 ## 三类配置文件
@@ -450,7 +450,7 @@ Para:
 ### 生成结果
 
 ```bash
-$ annomonitor conf -p pipeline.yml -c project.yml -o ./output
+$ annopi conf -p pipeline.yml -c project.yml -o ./output
 
 [CHECK] task 'cellranger' ... OK
 [CHECK] task 'qc' ... OK

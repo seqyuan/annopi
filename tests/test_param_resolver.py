@@ -1,5 +1,5 @@
 import pytest
-from annomonitor.generator.param_resolver import ParamResolver
+from annopi.generator.param_resolver import ParamResolver
 
 
 @pytest.fixture

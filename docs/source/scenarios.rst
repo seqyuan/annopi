@@ -184,7 +184,7 @@ Scenarios
 
 .. code-block:: bash
 
-   annomonitor conf -p pipeline.yml -c project.yml
+   annopi conf -p pipeline.yml -c project.yml
 
    # 输出:
    # [CHECK] deps 'cellranger' ... /opt/cellranger-8.0.0/bin/cellranger (from pipeline.yml)
@@ -233,7 +233,7 @@ Scenarios
 
 .. code-block:: bash
 
-   annomonitor run -p pipeline.yml -c project.yml
+   annopi run -p pipeline.yml -c project.yml
 
 执行顺序：
 
@@ -249,9 +249,9 @@ Scenarios
 .. code-block:: bash
 
    # 修复后再次运行同一命令
-   annomonitor run -p pipeline.yml -c project.yml
+   annopi run -p pipeline.yml -c project.yml
 
-   # annomonitor 检查 .sign 文件：
+   # annopi 检查 .sign 文件：
    # 1-0-cellranger.sh.sign 存在 → 跳过 cellranger
    # 2-0-qc.sh.sign 不存在     → 重新执行 qc
    # 3-0-bindiff.sh.sign 不存在 → 等待 qc 完成后执行
@@ -971,7 +971,7 @@ cmp 表：
 
 **场景说明**
 
-deps 是 annomonitor 中管理软件路径和参考数据路径的统一机制。
+deps 是 annopi 中管理软件路径和参考数据路径的统一机制。
 它采用三层优先级覆盖：
 
 .. code-block:: text
@@ -1086,7 +1086,7 @@ deps 是 annomonitor 中管理软件路径和参考数据路径的统一机制�
 
 .. code-block:: text
 
-   $ annomonitor conf -p pipeline.yml -c project.yml
+   $ annopi conf -p pipeline.yml -c project.yml
 
    [CHECK] deps 'R' ... /opt/R-4.3.2/bin/R (from pipeline.yml)
    [CHECK] deps 'qc_script' ... /home/dev/scripts/qc.R (from task.yml default)
@@ -1145,7 +1145,7 @@ conf 阶段会立即报错并阻断：
 
 .. code-block:: text
 
-   $ annomonitor conf -p pipeline.yml -c project.yml
+   $ annopi conf -p pipeline.yml -c project.yml
 
    [CHECK] deps 'R' ... /opt/R-4.3.2/bin/R (from pipeline.yml)
    [ERROR] task 'bindiff': ${deps.bindiff_tool} is not declared in any deps

@@ -1,7 +1,7 @@
-from annomonitor.executor.dag_builder import DAGBuilder
-from annomonitor.state.log_manager import LogManager
-from annomonitor.state.sign_checker import SignChecker
-from annomonitor.executor.process_monitor import ProcessMonitor
+from annopi.executor.dag_builder import DAGBuilder
+from annopi.state.log_manager import LogManager
+from annopi.state.sign_checker import SignChecker
+from annopi.executor.process_monitor import ProcessMonitor
 
 
 class TaskScheduler:

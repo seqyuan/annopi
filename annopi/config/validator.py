@@ -4,7 +4,7 @@ from typing import Any
 
 
 class Validator:
-    """Validation framework for annomonitor conf stage."""
+    """Validation framework for annopi conf stage."""
 
     def __init__(self):
         self.errors: list[str] = []

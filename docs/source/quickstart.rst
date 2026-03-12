@@ -1,12 +1,12 @@
 快速开始
 ========
 
-本节通过一个完整的 2 步流程示例（alignment -> QC），帮助你快速上手 annomonitor。
+本节通过一个完整的 2 步流程示例（alignment -> QC），帮助你快速上手 annopi。
 
 准备配置文件
 ------------
 
-annomonitor 使用三类配置文件，分别由不同角色编写：
+annopi 使用三类配置文件，分别由不同角色编写：
 
 1. ``task.yml`` -- 模块开发者定义单个分析步骤
 2. ``pipeline.yml`` -- 流程开发者编排模块顺序和环境覆盖
@@ -221,11 +221,11 @@ annomonitor 使用三类配置文件，分别由不同角色编写：
 生成执行脚本
 ------------
 
-运行 ``conf`` 命令，annomonitor 会解析配置、校验参数、生成可审查的 shell 脚本：
+运行 ``conf`` 命令，annopi 会解析配置、校验参数、生成可审查的 shell 脚本：
 
 .. code-block:: bash
 
-   annomonitor conf -p pipeline.yml -c project.yml -o ./my_project
+   annopi conf -p pipeline.yml -c project.yml -o ./my_project
 
 终端输出：
 
@@ -288,9 +288,9 @@ annomonitor 使用三类配置文件，分别由不同角色编写：
 
 .. code-block:: bash
 
-   annomonitor run -p pipeline.yml -c project.yml -o ./my_project
+   annopi run -p pipeline.yml -c project.yml -o ./my_project
 
-annomonitor 按 DAG 依赖关系自动调度：
+annopi 按 DAG 依赖关系自动调度：
 
 1. 启动 ``1-0-alignment`` （无依赖，DAG 第一层）
 2. ``alignment`` 完成后（``.sign`` 文件出现），自动启动 ``2-0-qc``
@@ -309,7 +309,7 @@ annomonitor 按 DAG 依赖关系自动调度：
    ├── 2-0-qc.sh.run
    ├── 2-0-qc.sh.sign              # qc 完成后出现
    ├── 2-0-qc.sh.log
-   └── pipeline.log                 # annomonitor 状态日志
+   └── pipeline.log                 # annopi 状态日志
 
 断点续跑
 --------
@@ -318,9 +318,9 @@ annomonitor 按 DAG 依赖关系自动调度：
 
 .. code-block:: bash
 
-   annomonitor run -p pipeline.yml -c project.yml -o ./my_project
+   annopi run -p pipeline.yml -c project.yml -o ./my_project
 
-annomonitor 会自动跳过已完成的任务：
+annopi 会自动跳过已完成的任务：
 
 - ``1-0-alignment.sh.sign`` 存在 -> alignment 标记为 ``done``，跳过
 - ``2-0-qc.sh.sign`` 不存在 -> 重新执行 qc
@@ -338,6 +338,6 @@ annomonitor 会自动跳过已完成的任务：
 下一步
 ------
 
-- :doc:`design` -- 了解 annomonitor 的设计哲学和关键决策
+- :doc:`design` -- 了解 annopi 的设计哲学和关键决策
 - :doc:`usage` -- 详细的配置语法和命令参考
 - :doc:`configuration` -- 架构和工作流程详解

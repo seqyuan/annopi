@@ -1,12 +1,12 @@
 API
 ====
 
-本页提供 annomonitor 的详细 API 文档。
+本页提供 annopi 的详细 API 文档。
 
 CLI
 ---
 
-.. automodule:: annomonitor.cli.main
+.. automodule:: annopi.cli.main
    :members:
    :undoc-members:
    :show-inheritance:
@@ -14,17 +14,17 @@ CLI
 Configuration Parsing
 ---------------------
 
-.. automodule:: annomonitor.config.project_parser
+.. automodule:: annopi.config.project_parser
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.config.pipeline_parser
+.. automodule:: annopi.config.pipeline_parser
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.config.task_loader
+.. automodule:: annopi.config.task_loader
    :members:
    :undoc-members:
    :show-inheritance:
@@ -32,17 +32,17 @@ Configuration Parsing
 Script Generation
 -----------------
 
-.. automodule:: annomonitor.generator.param_resolver
+.. automodule:: annopi.generator.param_resolver
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.generator.script_generator
+.. automodule:: annopi.generator.script_generator
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.generator.wrapper_generator
+.. automodule:: annopi.generator.wrapper_generator
    :members:
    :undoc-members:
    :show-inheritance:
@@ -50,17 +50,17 @@ Script Generation
 Execution
 ---------
 
-.. automodule:: annomonitor.executor.dag_builder
+.. automodule:: annopi.executor.dag_builder
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.executor.task_scheduler
+.. automodule:: annopi.executor.task_scheduler
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.executor.process_monitor
+.. automodule:: annopi.executor.process_monitor
    :members:
    :undoc-members:
    :show-inheritance:
@@ -68,12 +68,12 @@ Execution
 State Management
 ----------------
 
-.. automodule:: annomonitor.state.sign_checker
+.. automodule:: annopi.state.sign_checker
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.state.log_manager
+.. automodule:: annopi.state.log_manager
    :members:
    :undoc-members:
    :show-inheritance:
@@ -81,17 +81,17 @@ State Management
 Module Management
 -----------------
 
-.. automodule:: annomonitor.modules.installer
+.. automodule:: annopi.modules.installer
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.modules.namespace_resolver
+.. automodule:: annopi.modules.namespace_resolver
    :members:
    :undoc-members:
    :show-inheritance:
 
-.. automodule:: annomonitor.modules.version_manager
+.. automodule:: annopi.modules.version_manager
    :members:
    :undoc-members:
    :show-inheritance:

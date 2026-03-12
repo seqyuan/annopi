@@ -13,7 +13,7 @@ class ModuleRef:
 
 
 class NamespaceResolver:
-    DEFAULT_BASE = Path.home() / ".annomonitor" / "tasks"
+    DEFAULT_BASE = Path.home() / ".annopi" / "tasks"
 
     def __init__(self, base_dir: Path | None = None):
         self.base_dir = Path(base_dir) if base_dir else self.DEFAULT_BASE

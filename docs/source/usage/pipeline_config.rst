@@ -215,7 +215,7 @@ dependencies 配置
      - github.com/user/scrna-tasks/cellranger@v1.2.3
      - github.com/user/scrna-tasks/qc@latest
 
-导入的任务需要先通过 ``annomonitor install`` 安装。
+导入的任务需要先通过 ``annopi install`` 安装。
 
 任务加载优先级
 ~~~~~~~~~~~~~~
@@ -234,7 +234,7 @@ dependencies 配置
      - ``tasks:`` 中通过 ``path`` 字段引用的本地 task.yml
    * - 3（最低）
      - ``imports:`` 声明
-     - 先查项目 ``./tasks/`` 目录，再查全局 ``~/.annomonitor/tasks/``
+     - 先查项目 ``./tasks/`` 目录，再查全局 ``~/.annopi/tasks/``
 
 同名任务按优先级覆盖，不报错。这允许你在流程配置中覆盖导入模块的默认配置。
 

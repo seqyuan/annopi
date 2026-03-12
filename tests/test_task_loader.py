@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from annomonitor.config.task_loader import TaskLoader
+from annopi.config.task_loader import TaskLoader
 
 import yaml
 

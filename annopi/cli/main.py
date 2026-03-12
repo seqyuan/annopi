@@ -1,12 +1,12 @@
 import click
 
-from annomonitor.cli.conf import run_conf as _run_conf
+from annopi.cli.conf import run_conf as _run_conf
 
 
 @click.group()
-@click.version_option(package_name="annomonitor")
+@click.version_option(package_name="annopi")
 def cli():
-    """annomonitor - Bioinformatics workflow orchestration framework."""
+    """annopi - Bioinformatics workflow orchestration framework."""
     pass
 
 
@@ -26,7 +26,7 @@ def conf(pipeline, config, outdir):
 @click.option("--interval", default=30, help="Polling interval in seconds")
 def run(pipeline, config, outdir, interval):
     """Execute pipeline with DAG-based task scheduling."""
-    from annomonitor.cli.run_cmd import run_pipeline as _run_pipeline
+    from annopi.cli.run_cmd import run_pipeline as _run_pipeline
     _run_pipeline(pipeline, config, outdir, interval)
 
 
@@ -35,6 +35,6 @@ def run(pipeline, config, outdir, interval):
 @click.option("--update", is_flag=True, help="Update latest version")
 def install(source, update):
     """Install task module from Git URL or local path."""
-    from annomonitor.modules.installer import Installer
+    from annopi.modules.installer import Installer
     installer = Installer()
     installer.install(source, update)

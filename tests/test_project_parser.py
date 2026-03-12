@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from annomonitor.config.project_parser import ProjectConfig, parse_project_config
+from annopi.config.project_parser import ProjectConfig, parse_project_config
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 

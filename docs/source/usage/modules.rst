@@ -1,14 +1,14 @@
 Task Modules
 ============
 
-annomonitor 支持模块化的任务开发，每个任务可以独立开发并发布到 Git 仓库，
+annopi 支持模块化的任务开发，每个任务可以独立开发并发布到 Git 仓库，
 供不同流程复用。
 
 .. important::
 
    **模块独立性原则：** 模块能独立开发、独立配置、独立运行、独立排查。
 
-   检验标准：把一个模块目录单独拷给别人，对方能否在不安装 annomonitor 的情况下理解并运行它？
+   检验标准：把一个模块目录单独拷给别人，对方能否在不安装 annopi 的情况下理解并运行它？
 
 模块结构
 --------
@@ -202,23 +202,23 @@ interface 声明
 .. code-block:: bash
 
    # 安装精确版本
-   annomonitor install github.com/user/scrna-tasks/cellranger@v1.2.3
+   annopi install github.com/user/scrna-tasks/cellranger@v1.2.3
 
    # 安装最新版本
-   annomonitor install github.com/user/scrna-tasks/cellranger@latest
+   annopi install github.com/user/scrna-tasks/cellranger@latest
 
    # 不指定版本，等同于 @latest
-   annomonitor install github.com/user/scrna-tasks/cellranger
+   annopi install github.com/user/scrna-tasks/cellranger
 
    # 更新已安装模块
-   annomonitor install github.com/user/scrna-tasks/cellranger --update
+   annopi install github.com/user/scrna-tasks/cellranger --update
 
 从本地路径安装
 ~~~~~~~~~~~~~~
 
 .. code-block:: bash
 
-   annomonitor install /path/to/namespace/modulename
+   annopi install /path/to/namespace/modulename
 
 命名空间
 --------
@@ -276,7 +276,7 @@ interface 声明
 4. 编写 ``command`` 模板，使用 ``${deps.xxx}`` 引用软件路径，``${sample.*}`` 等引用参数
 5. 在本地测试：将任务定义直接写在 ``pipeline.yml`` 的 ``tasks`` 中
 6. 发布到 Git 仓库并打 tag
-7. 其他用户通过 ``annomonitor install`` 安装使用
+7. 其他用户通过 ``annopi install`` 安装使用
 
 完整 task.yml 示例
 ~~~~~~~~~~~~~~~~~~

@@ -1,8 +1,8 @@
-# annomonitor
+# annopi
 
 **Bioinformatics workflow orchestration framework**
 
-annomonitor 是一个基于 YAML 配置的生物信息学流程编排框架，通过 DAG 依赖关系自动调度任务执行。底层使用 [annotask](https://github.com/seqyuan/annotask) 作为并行任务执行引擎，支持本地和 SGE 集群两种运行模式。
+annopi 是一个基于 YAML 配置的生物信息学流程编排框架，通过 DAG 依赖关系自动调度任务执行。底层使用 [annotask](https://github.com/seqyuan/annotask) 作为并行任务执行引擎，支持本地和 SGE 集群两种运行模式。
 
 ## Features
 
@@ -16,14 +16,14 @@ annomonitor 是一个基于 YAML 配置的生物信息学流程编排框架，�
 ## Installation
 
 ```bash
-pip install annomonitor
+pip install annopi
 ```
 
 开发安装：
 
 ```bash
-git clone https://github.com/seqyuan/annomonitor.git
-cd annomonitor
+git clone https://github.com/seqyuan/annopi.git
+cd annopi
 poetry install
 ```
 
@@ -87,24 +87,24 @@ sample:
 ### 2. 生成执行脚本
 
 ```bash
-annomonitor conf -p pipeline.yml -c project.yml -o ./project_root
+annopi conf -p pipeline.yml -c project.yml -o ./project_root
 ```
 
 ### 3. 执行流程
 
 ```bash
-annomonitor run -p pipeline.yml -c project.yml -o ./project_root
+annopi run -p pipeline.yml -c project.yml -o ./project_root
 ```
 
 ### 4. 安装任务模块
 
 ```bash
-annomonitor install github.com/user/scrna-tasks/cellranger@v1.2.3
+annopi install github.com/user/scrna-tasks/cellranger@v1.2.3
 ```
 
 ## Documentation
 
-完整文档请参阅 [annomonitor documentation](https://annomonitor.readthedocs.io/)。
+完整文档请参阅 [annopi documentation](https://annopi.readthedocs.io/)。
 
 ## License
 

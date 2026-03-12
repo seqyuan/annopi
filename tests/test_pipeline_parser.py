@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from annomonitor.config.pipeline_parser import PipelineConfig, parse_pipeline_config
+from annopi.config.pipeline_parser import PipelineConfig, parse_pipeline_config
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 

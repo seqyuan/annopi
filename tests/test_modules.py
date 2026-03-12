@@ -1,5 +1,5 @@
 import pytest
-from annomonitor.modules.namespace_resolver import NamespaceResolver
+from annopi.modules.namespace_resolver import NamespaceResolver
 
 
 def test_parse_git_url_with_version():

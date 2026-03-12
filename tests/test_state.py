@@ -1,7 +1,7 @@
 import pytest
 from pathlib import Path
-from annomonitor.state.sign_checker import SignChecker
-from annomonitor.state.log_manager import LogManager, TaskStatus
+from annopi.state.sign_checker import SignChecker
+from annopi.state.log_manager import LogManager, TaskStatus
 
 
 @pytest.fixture

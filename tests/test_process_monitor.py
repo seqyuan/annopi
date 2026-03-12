@@ -1,6 +1,6 @@
 import os
 import pytest
-from annomonitor.executor.process_monitor import ProcessMonitor
+from annopi.executor.process_monitor import ProcessMonitor
 
 
 def test_current_process_is_alive():

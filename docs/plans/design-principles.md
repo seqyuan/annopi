@@ -1,6 +1,6 @@
-# annomonitor 设计原则
+# annopi 设计原则
 
-本文件是 annomonitor 项目所有设计决策的第一准则，后续功能开发、重构、升级必须遵守。
+本文件是 annopi 项目所有设计决策的第一准则，后续功能开发、重构、升级必须遵守。
 
 ---
 
@@ -21,12 +21,12 @@
 
 模块能独立开发、独立配置、独立运行、独立排查。
 
-- **独立开发**：模块开发者只需要写 `task.yml` 和 command，不需要理解 annomonitor 框架内部机制
+- **独立开发**：模块开发者只需要写 `task.yml` 和 command，不需要理解 annopi 框架内部机制
 - **独立配置**：模块的 software/database 有默认值，不依赖流程配置也能跑
-- **独立运行**：一个模块拿到正确的输入参数，不经过 annomonitor 也能手动执行
+- **独立运行**：一个模块拿到正确的输入参数，不经过 annopi 也能手动执行
 - **独立排查**：生成的 `.sh` 是人可读的完整 shell 脚本，出问题直接看脚本、手动重跑
 
-**检验标准**：把一个模块目录单独拷给别人，对方能否在不安装 annomonitor 的情况下理解并运行它？
+**检验标准**：把一个模块目录单独拷给别人，对方能否在不安装 annopi 的情况下理解并运行它？
 
 ### 2. 流程是模块的编排
 
@@ -220,7 +220,7 @@ deps:
 **conf 阶段校验输出**：
 
 ```bash
-$ annomonitor conf -p pipeline.yml -c project.yml
+$ annopi conf -p pipeline.yml -c project.yml
 
 [CHECK] deps 'cellranger' ... /opt/cellranger-8.0.0/bin/cellranger (from pipeline.yml)
 [CHECK] deps 'cellranger_ref' ... /our_server/ref/GRCh38_custom (from pipeline.yml)
@@ -472,9 +472,9 @@ DESeq2 --case S1.counts,S3.counts --control S2.counts,S4.counts --name male_vs_f
 
 ### 决策 6：校验内置于 conf，不做独立命令
 
-**讨论背景**：是否需要单独的模块校验机制（如 `annomonitor validate`）？
+**讨论背景**：是否需要单独的模块校验机制（如 `annopi validate`）？
 
-**决策：校验嵌入 `annomonitor conf` 阶段，不做独立命令。**
+**决策：校验嵌入 `annopi conf` 阶段，不做独立命令。**
 
 理由：
 - 多一个命令 = 多一个要记的东西，违反"易"
@@ -496,7 +496,7 @@ DESeq2 --case S1.counts,S3.counts --control S2.counts,S4.counts --name male_vs_f
 **输出示例**：
 
 ```bash
-$ annomonitor conf -p pipeline.yml -c project.yml
+$ annopi conf -p pipeline.yml -c project.yml
 
 [CHECK] task 'cellranger' ... OK
 [CHECK] task 'qc' ... OK

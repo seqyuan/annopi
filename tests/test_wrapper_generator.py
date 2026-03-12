@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from annomonitor.generator.wrapper_generator import WrapperGenerator
+from annopi.generator.wrapper_generator import WrapperGenerator
 
 
 @pytest.fixture

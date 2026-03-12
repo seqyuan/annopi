@@ -3,7 +3,7 @@ from typing import Any, Optional
 
 import yaml
 
-from annomonitor.modules.namespace_resolver import NamespaceResolver
+from annopi.modules.namespace_resolver import NamespaceResolver
 
 
 class TaskLoader:

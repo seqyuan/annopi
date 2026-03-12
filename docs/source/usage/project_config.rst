@@ -196,7 +196,7 @@ cmp 配置
 
 **兼容旧格式：**
 
-annomonitor 同时支持 ``cmp`` 直接作为列表和嵌套在 ``cmp.group`` 下的旧格式：
+annopi 同时支持 ``cmp`` 直接作为列表和嵌套在 ``cmp.group`` 下的旧格式：
 
 .. code-block:: yaml
 

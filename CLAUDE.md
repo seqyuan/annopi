@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-annomonitor is a Python-based bioinformatics workflow orchestration framework. It uses Poetry for package management and Click for CLI. The underlying task scheduler is [annotask](https://github.com/seqyuan/annotask) (Go binary), which handles parallel task execution with local and SGE cluster support.
+annopi is a Python-based bioinformatics workflow orchestration framework. It uses Poetry for package management and Click for CLI. The underlying task scheduler is [annotask](https://github.com/seqyuan/annotask) (Go binary), which handles parallel task execution with local and SGE cluster support.
 
-Design document: `docs/plans/2026-02-27-annomonitor-design.md`
+Design document: `docs/plans/2026-02-27-annopi-design.md`
 
 ## Architecture: Layered Modular
 
 ```
-annomonitor/
+annopi/
 ├── cli/           # Click CLI: conf, run, install
 ├── config/        # 配置解析: project_parser, pipeline_parser, task_loader
 ├── generator/     # 脚本生成: script_generator, wrapper_generator, param_resolver
@@ -23,9 +23,9 @@ annomonitor/
 
 ### Core Workflow
 
-1. `annomonitor conf -p pipeline.yml -c project.yml` — 解析配置，生成执行脚本到 `./shell/`
-2. `annomonitor run -p pipeline.yml -c project.yml` — 按 DAG 拓扑顺序动态调度执行
-3. `annomonitor install github.com/user/repo/taskname@v1.2.3` — 安装任务模块
+1. `annopi conf -p pipeline.yml -c project.yml` — 解析配置，生成执行脚本到 `./shell/`
+2. `annopi run -p pipeline.yml -c project.yml` — 按 DAG 拓扑顺序动态调度执行
+3. `annopi install github.com/user/repo/taskname@v1.2.3` — 安装任务模块
 
 ### Key Conventions
 
@@ -47,13 +47,13 @@ annomonitor/
 
 1. 流程配置 `tasks:` 中直接定义
 2. 本地路径引用
-3. `imports:` 声明（先查 `./tasks/`，再查 `~/.annomonitor/tasks/`）
+3. `imports:` 声明（先查 `./tasks/`，再查 `~/.annopi/tasks/`）
 
 ### Module Install
 
-- 去中心化: `annomonitor install github.com/user/repo/taskname@v1.2.3`
-- 支持本地路径: `annomonitor install /path/to/namespace/modulename`
-- 存储位置: `~/.annomonitor/tasks/{namespace}/{version}/`
+- 去中心化: `annopi install github.com/user/repo/taskname@v1.2.3`
+- 支持本地路径: `annopi install /path/to/namespace/modulename`
+- 存储位置: `~/.annopi/tasks/{namespace}/{version}/`
 - 版本: `@vx.x.x`(精确), `@latest`(最新 tag)
 
 ### annotask Integration
@@ -80,9 +80,9 @@ annotask qsubsge -i input.sh -l 1 -t 3 --project myproject --cpu 8 --mem 32 --qu
 poetry install
 
 # Run CLI
-poetry run annomonitor conf -p pipeline.yml -c project.yml
-poetry run annomonitor run -p pipeline.yml -c project.yml
-poetry run annomonitor install github.com/user/repo/taskname@v1.2.3
+poetry run annopi conf -p pipeline.yml -c project.yml
+poetry run annopi run -p pipeline.yml -c project.yml
+poetry run annopi install github.com/user/repo/taskname@v1.2.3
 
 # Run tests
 poetry run pytest

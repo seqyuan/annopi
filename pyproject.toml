@@ -1,5 +1,5 @@
 [project]
-name = "annomonitor"
+name = "annopi"
 version = "0.1.0"
 description = "Bioinformatics workflow orchestration framework"
 requires-python = ">=3.10"
@@ -9,7 +9,7 @@ dependencies = [
 ]
 
 [project.scripts]
-annomonitor = "annomonitor.cli.main:cli"
+annopi = "annopi.cli.main:cli"
 
 [build-system]
 requires = ["poetry-core>=2.0"]

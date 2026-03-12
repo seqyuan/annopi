@@ -1,4 +1,4 @@
-from annomonitor.cli.main import cli
+from annopi.cli.main import cli
 
 
 def test_cli_help(runner):

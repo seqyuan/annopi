@@ -1,16 +1,16 @@
 CLI Commands
 ============
 
-annomonitor 提供三个主要命令：``conf``、``run`` 和 ``install``。
+annopi 提供三个主要命令：``conf``、``run`` 和 ``install``。
 
-annomonitor conf
+annopi conf
 ----------------
 
 从流程配置和项目配置生成执行脚本。``conf`` 阶段是纯静态的：解析配置、校验、生成可审查的 shell 脚本，不执行任何东西。
 
 .. code-block:: bash
 
-   annomonitor conf -p <pipeline.yml> -c <project.yml> [-o <outdir>]
+   annopi conf -p <pipeline.yml> -c <project.yml> [-o <outdir>]
 
 **参数：**
 
@@ -27,7 +27,7 @@ annomonitor conf
 
 .. code-block:: text
 
-   $ annomonitor conf -p pipeline.yml -c project.yml
+   $ annopi conf -p pipeline.yml -c project.yml
 
    [CHECK] task 'cellranger' ... OK
    [CHECK] task 'qc' ... OK
@@ -125,14 +125,14 @@ annomonitor conf
 
    touch ./shell/1-0-cellranger.sh.sign
 
-annomonitor run
+annopi run
 ---------------
 
 按 DAG 依赖关系动态调度执行流程。``run`` 阶段是纯动态的：按 DAG 顺序启动脚本，不关心脚本内容。
 
 .. code-block:: bash
 
-   annomonitor run -p <pipeline.yml> -c <project.yml> [-o <outdir>] [--interval <seconds>]
+   annopi run -p <pipeline.yml> -c <project.yml> [-o <outdir>] [--interval <seconds>]
 
 **参数：**
 
@@ -171,10 +171,10 @@ annomonitor run
 断点续跑
 ~~~~~~~~
 
-再次执行 ``annomonitor run`` 时，已存在 ``.sign`` 文件的任务会被自动跳过。
+再次执行 ``annopi run`` 时，已存在 ``.sign`` 文件的任务会被自动跳过。
 这意味着：
 
-* 如果某个任务失败，修复问题后重新执行 ``annomonitor run``，已完成的任务不会重跑
+* 如果某个任务失败，修复问题后重新执行 ``annopi run``，已完成的任务不会重跑
 * 如果要强制重跑某个任务，删除对应的 ``.sh.sign`` 文件即可
 
 pipeline.log 格式
@@ -188,7 +188,7 @@ pipeline.log 格式
    2-1-statistics        running  12390  2026-02-27 12:31:00  -
    3-0-merge            pending  -      -                    -
 
-annomonitor install
+annopi install
 -------------------
 
 从 Git 仓库或本地路径安装任务模块。
@@ -196,19 +196,19 @@ annomonitor install
 .. code-block:: bash
 
    # 从 Git 仓库安装（指定版本）
-   annomonitor install github.com/user/scrna-tasks/cellranger@v1.2.3
+   annopi install github.com/user/scrna-tasks/cellranger@v1.2.3
 
    # 安装最新版本
-   annomonitor install github.com/user/scrna-tasks/cellranger@latest
+   annopi install github.com/user/scrna-tasks/cellranger@latest
 
    # 安装整个仓库的所有模块
-   annomonitor install github.com/user/scrna-tasks@v1.0.0
+   annopi install github.com/user/scrna-tasks@v1.0.0
 
    # 从本地路径安装
-   annomonitor install /path/to/namespace/modulename
+   annopi install /path/to/namespace/modulename
 
    # 更新已安装模块
-   annomonitor install github.com/user/scrna-tasks/cellranger --update
+   annopi install github.com/user/scrna-tasks/cellranger --update
 
 **参数：**
 
@@ -225,11 +225,11 @@ annomonitor install
 本地存储结构
 ~~~~~~~~~~~~
 
-安装的模块存储在 ``~/.annomonitor/tasks/`` 下：
+安装的模块存储在 ``~/.annopi/tasks/`` 下：
 
 .. code-block:: text
 
-   ~/.annomonitor/tasks/
+   ~/.annopi/tasks/
    ├── github.com/
    │   └── user/
    │       └── scrna-tasks/

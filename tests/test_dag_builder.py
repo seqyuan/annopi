@@ -1,5 +1,5 @@
 import pytest
-from annomonitor.executor.dag_builder import DAGBuilder
+from annopi.executor.dag_builder import DAGBuilder
 
 
 def test_build_dag_simple():

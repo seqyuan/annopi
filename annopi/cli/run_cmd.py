@@ -5,12 +5,12 @@ from pathlib import Path
 
 import click
 
-from annomonitor.config.pipeline_parser import parse_pipeline_config
-from annomonitor.executor.dag_builder import DAGBuilder
-from annomonitor.executor.process_monitor import ProcessMonitor
-from annomonitor.executor.task_scheduler import TaskScheduler
-from annomonitor.state.log_manager import LogManager
-from annomonitor.state.sign_checker import SignChecker
+from annopi.config.pipeline_parser import parse_pipeline_config
+from annopi.executor.dag_builder import DAGBuilder
+from annopi.executor.process_monitor import ProcessMonitor
+from annopi.executor.task_scheduler import TaskScheduler
+from annopi.state.log_manager import LogManager
+from annopi.state.sign_checker import SignChecker
 
 
 def run_pipeline(pipeline_path: str, config_path: str, outdir: str, interval: int):
@@ -18,7 +18,7 @@ def run_pipeline(pipeline_path: str, config_path: str, outdir: str, interval: in
     shell_dir = Path(outdir) / "shell"
 
     if not shell_dir.exists():
-        click.echo("Error: shell directory not found. Run 'annomonitor conf' first.")
+        click.echo("Error: shell directory not found. Run 'annopi conf' first.")
         sys.exit(1)
 
     task_names = list(pipeline.tasks.keys())

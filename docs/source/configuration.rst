@@ -1,14 +1,14 @@
 Architecture
 ============
 
-annomonitor 采用分层模块化架构，每层专注于特定功能。
+annopi 采用分层模块化架构，每层专注于特定功能。
 
 整体架构
 --------
 
 .. code-block:: text
 
-   annomonitor/
+   annopi/
    ├── cli/           # CLI 层 — Click 命令入口
    ├── config/        # 配置解析层 — YAML 配置解析
    ├── generator/     # 任务生成层 — 脚本生成和参数渲染
@@ -24,7 +24,7 @@ conf 流程
 
 .. code-block:: text
 
-   annomonitor conf -p pipeline.yml -c project.yml
+   annopi conf -p pipeline.yml -c project.yml
        ↓
    pipeline_parser 解析流程配置，处理 import
        ↓
@@ -46,7 +46,7 @@ run 流程
 
 .. code-block:: text
 
-   annomonitor run -p pipeline.yml -c project.yml
+   annopi run -p pipeline.yml -c project.yml
        ↓
    dag_builder 构建 DAG
        ↓
@@ -73,7 +73,7 @@ run 流程
    │   ├── 1-0-cellranger.sh.sign    # 成功标记
    │   ├── 1-0-cellranger.sh.log     # annotask 日志
    │   ├── 1-0-cellranger.sh.db      # annotask 数据库
-   │   └── pipeline.log              # annomonitor 状态日志
+   │   └── pipeline.log              # annopi 状态日志
    ├── process/                  # 各任务输出
    │   ├── cellranger/
    │   └── qc/
@@ -85,7 +85,7 @@ run 流程
 与 annotask 的关系
 ------------------
 
-annomonitor 是流程编排层，负责：
+annopi 是流程编排层，负责：
 
 * 解析 YAML 配置
 * 构建 DAG 依赖关系

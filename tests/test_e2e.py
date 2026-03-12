@@ -2,7 +2,7 @@
 import pytest
 from pathlib import Path
 from click.testing import CliRunner
-from annomonitor.cli.main import cli
+from annopi.cli.main import cli
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 

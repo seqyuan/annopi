@@ -7,7 +7,7 @@
 annotask
 ~~~~~~~~
 
-annomonitor 依赖 `annotask <https://github.com/seqyuan/annotask>`_ 作为底层任务调度器。
+annopi 依赖 `annotask <https://github.com/seqyuan/annotask>`_ 作为底层任务调度器。
 annotask 是 Go 编写的并行任务执行工具，负责将多行脚本拆分为并行子任务，
 支持本地并行和 SGE 集群两种执行模式。
 
@@ -28,14 +28,14 @@ annotask 是 Go 编写的并行任务执行工具，负责将多行脚本拆分�
    - ``annotask local`` -- 本地并行执行
    - ``annotask qsubsge`` -- 提交到 SGE 集群执行
 
-   annomonitor 会根据任务 ``resources.executor`` 配置自动选择对应的子命令。
+   annopi 会根据任务 ``resources.executor`` 配置自动选择对应的子命令。
 
 PyPI 安装
 ---------
 
 .. code-block:: bash
 
-   pip install annomonitor
+   pip install annopi
 
 Poetry 安装
 -----------
@@ -43,23 +43,23 @@ Poetry 安装
 .. code-block:: bash
 
    pip install poetry
-   poetry add annomonitor
+   poetry add annopi
 
 开发安装
 --------
 
 .. code-block:: bash
 
-   git clone https://github.com/seqyuan/annomonitor.git
-   cd annomonitor
+   git clone https://github.com/seqyuan/annopi.git
+   cd annopi
    poetry install
 
 安装完成后验证：
 
 .. code-block:: bash
 
-   # 验证 annomonitor
-   annomonitor --help
+   # 验证 annopi
+   annopi --help
 
    # 验证 annotask
    annotask --help
@@ -67,7 +67,7 @@ Poetry 安装
 依赖
 ----
 
-annomonitor 需要以下依赖：
+annopi 需要以下依赖：
 
 * Python >= 3.10
 * click >= 8.0
@@ -79,18 +79,18 @@ annomonitor 需要以下依赖：
 安装任务模块
 ------------
 
-annomonitor 支持从 Git 仓库或本地路径安装可复用的任务模块：
+annopi 支持从 Git 仓库或本地路径安装可复用的任务模块：
 
 .. code-block:: bash
 
    # 从 Git 仓库安装（指定版本）
-   annomonitor install github.com/user/scrna-tasks/cellranger@v1.2.3
+   annopi install github.com/user/scrna-tasks/cellranger@v1.2.3
 
    # 安装最新版本
-   annomonitor install github.com/user/scrna-tasks/cellranger@latest
+   annopi install github.com/user/scrna-tasks/cellranger@latest
 
    # 从本地路径安装
-   annomonitor install /path/to/namespace/modulename
+   annopi install /path/to/namespace/modulename
 
-安装的模块存储在 ``~/.annomonitor/tasks/`` 下，可通过 ``pipeline.yml`` 的 ``imports`` 导入使用。
+安装的模块存储在 ``~/.annopi/tasks/`` 下，可通过 ``pipeline.yml`` 的 ``imports`` 导入使用。
 详见 :doc:`usage/modules`。

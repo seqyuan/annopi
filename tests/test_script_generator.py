@@ -1,6 +1,6 @@
 import pytest
 from pathlib import Path
-from annomonitor.generator.script_generator import ScriptGenerator
+from annopi.generator.script_generator import ScriptGenerator
 
 
 @pytest.fixture

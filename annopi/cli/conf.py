@@ -3,14 +3,14 @@ from pathlib import Path
 
 import click
 
-from annomonitor.config.project_parser import parse_project_config
-from annomonitor.config.pipeline_parser import parse_pipeline_config
-from annomonitor.config.task_loader import TaskLoader
-from annomonitor.config.validator import Validator
-from annomonitor.executor.dag_builder import DAGBuilder
-from annomonitor.generator.param_resolver import ParamResolver
-from annomonitor.generator.script_generator import ScriptGenerator
-from annomonitor.generator.wrapper_generator import WrapperGenerator
+from annopi.config.project_parser import parse_project_config
+from annopi.config.pipeline_parser import parse_pipeline_config
+from annopi.config.task_loader import TaskLoader
+from annopi.config.validator import Validator
+from annopi.executor.dag_builder import DAGBuilder
+from annopi.generator.param_resolver import ParamResolver
+from annopi.generator.script_generator import ScriptGenerator
+from annopi.generator.wrapper_generator import WrapperGenerator
 
 
 def run_conf(pipeline_path: str, config_path: str, outdir: str):

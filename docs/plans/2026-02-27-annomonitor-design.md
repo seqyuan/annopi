@@ -1,8 +1,8 @@
-# annomonitor 设计文档
+# annopi 设计文档
 
 ## 概述
 
-annomonitor 是一个生信分析流程组织框架，使用 Poetry 管理、Click 构建 CLI。底层通过 annotask 调度批量任务，支持本地和 SGE 集群执行。
+annopi 是一个生信分析流程组织框架，使用 Poetry 管理、Click 构建 CLI。底层通过 annotask 调度批量任务，支持本地和 SGE 集群执行。
 
 ## 核心设计决策
 
@@ -29,8 +29,8 @@ annomonitor 是一个生信分析流程组织框架，使用 Poetry 管理、Cli
 ## 架构：分层模块化
 
 ```
-annomonitor/
-├── annomonitor/
+annopi/
+├── annopi/
 │   ├── __init__.py
 │   ├── cli/                        # CLI 层
 │   │   ├── __init__.py
@@ -73,10 +73,10 @@ annomonitor/
 
 ## 工作流程
 
-### annomonitor conf
+### annopi conf
 
 ```
-annomonitor conf -p pipeline.yml -c project.yml [-o ./output_dir]
+annopi conf -p pipeline.yml -c project.yml [-o ./output_dir]
     ↓
 pipeline_parser 解析流程配置，处理 import
     ↓
@@ -93,10 +93,10 @@ script_generator 生成 {层级}-{序号}-{任务名}.sh
 wrapper_generator 生成 {层级}-{序号}-{任务名}.sh.run
 ```
 
-### annomonitor run
+### annopi run
 
 ```
-annomonitor run -p pipeline.yml -c project.yml [--interval 30]
+annopi run -p pipeline.yml -c project.yml [--interval 30]
     ↓
 dag_builder 构建 DAG
     ↓
@@ -112,16 +112,16 @@ dag_builder 构建 DAG
   - 有 failed 且无 running → 失败退出(1)
 ```
 
-### annomonitor install
+### annopi install
 
 ```
-annomonitor install github.com/user/repo/taskname@v1.2.3
+annopi install github.com/user/repo/taskname@v1.2.3
     ↓
 解析 URL、版本号
     ↓
 克隆仓库，checkout 对应 tag
     ↓
-复制到 ~/.annomonitor/tasks/github.com/user/repo/taskname/v1.2.3/
+复制到 ~/.annopi/tasks/github.com/user/repo/taskname/v1.2.3/
     ↓
 更新 latest 软链接
 ```
@@ -279,7 +279,7 @@ touch ./shell/1-0-cellranger.sh.sign
 ### 本地存储结构
 
 ```
-~/.annomonitor/tasks/
+~/.annopi/tasks/
 ├── github.com/
 │   └── user/
 │       └── scrna-tasks/
@@ -301,7 +301,7 @@ touch ./shell/1-0-cellranger.sh.sign
 
 1. 流程配置自身 `tasks:` 中直接定义的任务
 2. 路径引用的本地任务模块
-3. `imports:` 声明的模块（先查项目 `./tasks/`，再查全局 `~/.annomonitor/tasks/`）
+3. `imports:` 声明的模块（先查项目 `./tasks/`，再查全局 `~/.annopi/tasks/`）
 
 同名冲突按优先级覆盖，不报错。
 
@@ -336,15 +336,15 @@ project_root/
 
 ```bash
 # 生成执行脚本
-annomonitor conf -p pipeline.yml -c project.yml [-o ./output_dir]
+annopi conf -p pipeline.yml -c project.yml [-o ./output_dir]
 
 # 执行流程
-annomonitor run -p pipeline.yml -c project.yml [-o ./output_dir] [--interval 30]
+annopi run -p pipeline.yml -c project.yml [-o ./output_dir] [--interval 30]
 
 # 安装任务模块
-annomonitor install github.com/user/repo/taskname@v1.2.3
-annomonitor install /local/path/to/namespace/modulename
-annomonitor install github.com/user/repo/taskname --update
+annopi install github.com/user/repo/taskname@v1.2.3
+annopi install /local/path/to/namespace/modulename
+annopi install github.com/user/repo/taskname --update
 ```
 
 ## pipeline.log 格式
@@ -359,7 +359,7 @@ task_name            status   pid    start_time           end_time
 
 ## 断点续跑
 
-用户再次执行 `annomonitor run`：
+用户再次执行 `annopi run`：
 - 有 `.sign` 的任务自动跳过
 - 失败任务重新执行
 - 未执行任务正常启动

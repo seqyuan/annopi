@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.abspath('../..'))
 
 # -- Project information -----------------------------------------------------
 
-project = 'annomonitor'
+project = 'annopi'
 copyright = '2026, Zan Yuan'
 author = 'Zan Yuan'
 release = '0.1.0'
@@ -33,9 +33,9 @@ html_theme = 'pydata_sphinx_theme'
 html_static_path = ['_static']
 
 html_theme_options = {
-    "github_url": "https://github.com/seqyuan/annomonitor",
+    "github_url": "https://github.com/seqyuan/annopi",
     "logo": {
-        "text": "annomonitor",
+        "text": "annopi",
     },
     "use_edit_page_button": True,
     "show_toc_level": 2,
@@ -43,12 +43,12 @@ html_theme_options = {
     "icon_links": [
         {
             "name": "GitHub",
-            "url": "https://github.com/seqyuan/annomonitor",
+            "url": "https://github.com/seqyuan/annopi",
             "icon": "fa-brands fa-github",
         },
         {
             "name": "PyPI",
-            "url": "https://pypi.org/project/annomonitor/",
+            "url": "https://pypi.org/project/annopi/",
             "icon": "fa-brands fa-python",
         },
     ],
@@ -56,7 +56,7 @@ html_theme_options = {
 
 html_context = {
     "github_user": "seqyuan",
-    "github_repo": "annomonitor",
+    "github_repo": "annopi",
     "github_version": "main",
     "doc_path": "docs/source",
 }

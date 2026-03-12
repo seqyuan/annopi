@@ -18,7 +18,7 @@ class WrapperGenerator:
         # 模块级 .sign 文件：由本 .run 脚本在 annotask 成功退出后生成
         # 注意：annotask 内部还会为每个子任务生成 task_XXXX.sh.sign（子任务级），
         # 那是 annotask 自己管理的，用于 annotask 内部的断点续跑。
-        # 这里的模块级 .sign 供 annomonitor run 判断整个模块是否完成。
+        # 这里的模块级 .sign 供 annopi run 判断整个模块是否完成。
         sign_path = self.shell_dir / f"{numbered_name}.sh.sign"
 
         executor = resources.get("executor", "local")
