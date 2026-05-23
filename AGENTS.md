@@ -295,7 +295,7 @@ output_dir/
 │   ├── 1-0-task_a.sh.sign     # 成功标记（执行后出现）
 │   ├── 2-0-task_b.sh
 │   ├── 2-0-task_b.sh.run
-│   └── pipeline.log           # 任务状态日志
+│   └── tasks.yml              # 任务状态和时间记录
 ├── process/                    # 各任务输出
 │   ├── task_a/
 │   └── task_b/
@@ -308,7 +308,7 @@ output_dir/
 
 - `.sh.sign` 文件存在 = 任务已完成，重跑时自动跳过
 - 删除 `.sh.sign` → 该任务会被重新执行
-- 失败任务的下游会被标记为 blocked
+- 失败任务的下游保持 pending 状态，不会被调度
 
 ## 设计流程实例的步骤
 

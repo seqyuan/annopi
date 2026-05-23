@@ -84,7 +84,7 @@ annopi conf
 
    shell/
    ├── 1-0-cellranger.sh          # 多行命令脚本（每个样本一行）
-   ├── 1-0-cellranger.sh.run      # annotask 包装脚本
+   ├── 1-0-cellranger.sh.run      # 执行器包装脚本
    ├── 2-0-qc.sh
    ├── 2-0-qc.sh.run
    ├── 2-1-statistics.sh
@@ -106,7 +106,7 @@ annopi conf
    cellranger count --id=ED002 --transcriptome=/path/to/ref --sample=24H
    cellranger count --id=ED003 --transcriptome=/path/to/ref --sample=48H
 
-**.sh.run 文件** -- annotask 包装脚本，用于提交和执行任务：
+**.sh.run 文件** -- 执行器包装脚本，用于提交和执行任务。``resources.executor: qsubsge`` 仍使用 ``annotask qsubsge``：
 
 .. code-block:: bash
 
@@ -124,6 +124,15 @@ annopi conf
      --mode pe_smp
 
    touch ./shell/1-0-cellranger.sh.sign
+
+``resources.executor: local`` 使用 ``ata`` 作为本地并发执行器，只传递输入脚本、分组行数和并发数：
+
+.. code-block:: bash
+
+   ata \
+     -i ./shell/2-0-qc.sh \
+     -l 1 \
+     -t 4
 
 annopi run
 ---------------
@@ -147,10 +156,8 @@ annopi run
 ``run`` 命令启动一个调度循环，每隔 ``--interval`` 秒检查一次任务状态：
 
 1. 检查 ``.sign`` 文件 -- 如果存在，标记任务为 ``done``
-2. 检查进程存活 -- 如果 ``pipeline.log`` 中记录的 PID 进程还在运行，保持 ``running`` 状态
-3. 检查进程死亡 -- 如果 PID 进程已死且无 ``.sign`` 文件，标记为 ``failed``
-4. 启动就绪任务 -- 所有依赖已 ``done`` 的任务自动启动
-5. 标记阻塞任务 -- 依赖中有 ``failed`` 的任务标记为 ``blocked``
+2. 启动就绪任务 -- 所有依赖已 ``done`` 的任务自动启动
+3. 记录时间 -- 任务启动时记录 ``start_time``，完成时记录 ``end_time``
 
 **退出条件：**
 
@@ -166,7 +173,8 @@ annopi run
    running  → 正在执行
    done     → 执行成功
    failed   → 执行失败
-   blocked  → 依赖失败，无法执行
+
+状态和时间记录在 ``tasks.yml`` 文件中。
 
 断点续跑
 ~~~~~~~~
@@ -177,16 +185,29 @@ annopi run
 * 如果某个任务失败，修复问题后重新执行 ``annopi run``，已完成的任务不会重跑
 * 如果要强制重跑某个任务，删除对应的 ``.sh.sign`` 文件即可
 
-pipeline.log 格式
-~~~~~~~~~~~~~~~~~
+tasks.yml 格式
+~~~~~~~~~~~~~~
 
-.. code-block:: text
+``tasks.yml`` 记录所有任务的状态和时间信息：
 
-   task_name            status   pid    start_time           end_time
-   1-0-cellranger       done     12345  2026-02-27 10:00:00  2026-02-27 12:30:00
-   2-0-qc               running  12389  2026-02-27 12:31:00  -
-   2-1-statistics        running  12390  2026-02-27 12:31:00  -
-   3-0-merge            pending  -      -                    -
+.. code-block:: yaml
+
+   tasks:
+     1-0-cellranger:
+       status: done
+       runcmd: ata -i shell/1-0-cellranger.sh -l 1 -t 4
+       depends: []
+       start_time: "2026-02-27 10:00:00"
+       end_time: "2026-02-27 12:30:00"
+     2-0-qc:
+       status: running
+       runcmd: ata -i shell/2-0-qc.sh -l 1 -t 2
+       depends: ["1-0-cellranger"]
+       start_time: "2026-02-27 12:31:00"
+     3-0-merge:
+       status: pending
+       runcmd: ata -i shell/3-0-merge.sh -l 1 -t 1
+       depends: ["2-0-qc"]
 
 annopi install
 -------------------

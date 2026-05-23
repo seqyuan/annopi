@@ -1,0 +1,29 @@
+name: alignment_qc
+version: 0.1.0
+description: Summarize per-sample alignment and counting QC.
+
+deps:
+  - name: python
+    default: /usr/bin/python3
+  - name: samtools
+    default: /opt/samtools-1.20/bin/samtools
+
+params:
+  sample_name: ${sample.sample_name}
+  bam: ./process/align_and_count/${sample.sample_name}/${sample.sample_name}.bam
+  stderr: ./process/align_and_count/${sample.sample_name}/${sample.sample_name}.hisat2.stderr
+  counts: ./process/align_and_count/${sample.sample_name}/${sample.sample_name}.htseq.count.tsv
+  outdir: ./process/alignment_qc/${sample.sample_name}
+  script: ${config.Para.Para_workflow_dir}/tasks/alignment_qc/alignment_qc.py
+
+command: mkdir -p ${outdir} && ${deps.samtools} flagstat ${bam} > ${outdir}/${sample_name}.flagstat.txt && ${deps.python} ${script} --sample ${sample_name} --stderr ${stderr} --flagstat ${outdir}/${sample_name}.flagstat.txt --counts ${counts} --outdir ${outdir}
+
+resources:
+  cpu: 1
+  mem: 4
+  executor: local
+
+annotask:
+  lines: 1
+  threads: 4
+  project: ${config.Para.Para_project_id}

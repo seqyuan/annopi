@@ -1,0 +1,29 @@
+name: cellranger
+version: 7.0.0
+description: Single-cell RNA-seq analysis with Cell Ranger
+
+# Main analysis command (executed per sample via annotask)
+command: |
+  cellranger count \
+    --id=${sample.id} \
+    --transcriptome=${deps.transcriptome} \
+    --fastqs=${sample.fastq_dir} \
+    --sample=${sample.id}
+
+# Dependencies
+deps:
+  - name: transcriptome
+    default: /ref/hg38
+
+# Resource requirements
+resources:
+  executor: qsubsge
+  cpu: 8
+  mem: 32G
+  queue: all.q
+
+# Annotask options
+annotask:
+  lines: 1
+  threads: 10
+  project: cellranger_analysis

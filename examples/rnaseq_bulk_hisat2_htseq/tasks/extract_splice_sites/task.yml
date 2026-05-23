@@ -1,0 +1,23 @@
+name: extract_splice_sites
+version: 0.1.0
+description: Build splice-site hints for HISAT2 from a GTF file.
+
+deps:
+  - name: hisat2_extract_splice_sites
+    default: /opt/hisat2-2.2.1/hisat2_extract_splice_sites.py
+
+params:
+  gtf: ${config.Para.Para_gtf}
+  outdir: ./process/extract_splice_sites
+
+command: mkdir -p ${outdir} && ${deps.hisat2_extract_splice_sites} ${gtf} > ${outdir}/splicesites.txt
+
+resources:
+  cpu: 1
+  mem: 4
+  executor: local
+
+annotask:
+  lines: 1
+  threads: 1
+  project: ${config.Para.Para_project_id}

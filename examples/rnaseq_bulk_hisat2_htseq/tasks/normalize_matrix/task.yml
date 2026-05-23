@@ -1,0 +1,26 @@
+name: normalize_matrix
+version: 0.1.0
+description: Convert the merged raw count matrix into FPKM and TPM.
+
+deps:
+  - name: python
+    default: /usr/bin/python3
+
+params:
+  gtf: ${config.Para.Para_gtf}
+  matrix_name: ${config.Para.Para_matrix_name}
+  input_matrix: ./process/merge_counts/${config.Para.Para_matrix_name}/all_count.tsv
+  outdir: ./process/normalize_matrix
+  script: ${config.Para.Para_workflow_dir}/tasks/normalize_matrix/normalize_matrix.py
+
+command: ${deps.python} ${script} --gtf ${gtf} --counts ${input_matrix} --outdir ${outdir}
+
+resources:
+  cpu: 2
+  mem: 8
+  executor: local
+
+annotask:
+  lines: 1
+  threads: 1
+  project: ${config.Para.Para_project_id}

@@ -1,0 +1,60 @@
+---
+title: Deep Code Review
+description: A review map for the parser, DAG builder, state machine, and report renderer.
+---
+
+This page is a code review guide for the current annopi implementation. It is
+organized by the paths that matter most when checking correctness.
+
+## Primary review paths
+
+| Path | What to inspect |
+| --- | --- |
+| `annopi/config/project_parser.py` | sample table loading, `cmp` shape normalization, and parameter intake |
+| `annopi/config/pipeline_parser.py` | task definitions, dependency graph shape, and pipeline-level overrides |
+| `annopi/generator/param_resolver.py` | `config`, `deps`, `sample`, and `cmp` expansion rules |
+| `annopi/executor/dag_builder.py` | cycle detection, topological order, and level numbering |
+| `annopi/state/tasks_state.py` | sign-file resume behavior and status transitions |
+| `annopi/report/template_renderer.py` | report rendering and upload-tree scanning |
+| `tests/` | contract coverage for the behaviors above |
+
+## Review focus
+
+- Keep sample-mode and comparison-mode expansion mutually exclusive.
+- Resolve direct `${sample.*}` and `${cmp.*}` placeholders that appear in `command`, not only in `params`.
+- Keep optional sample blocks and cross-sample references deterministic.
+- Keep DAG level numbering stable across reruns.
+- Keep `.sh.sign` files authoritative for resume behavior while keeping `tasks.yml` writes atomic under concurrent task execution.
+- Keep validation errors aligned with the resolver grammar.
+- Keep report rendering isolated from task execution state.
+
+## Recent fixes captured by the review
+
+The current review pass fixed four operational issues:
+
+- `conf` now uses loaded `imports` and `path` task definitions when generating scripts.
+- relative `path:` task references resolve from the project config directory.
+- direct `sample` and `cmp` references in `command` now expand correctly.
+- `tasks.yml` status updates are guarded by a lock and atomic file replacement.
+
+The report command also avoids `Path.walk()` so the package remains compatible with the declared Python 3.10+ runtime.
+
+## Files worth reading together
+
+```text
+annopi/config/validator.py
+annopi/generator/param_resolver.py
+annopi/executor/dag_builder.py
+annopi/state/tasks_state.py
+tests/test_param_resolver.py
+tests/test_dag_builder.py
+tests/test_run_integration.py
+```
+
+## What a strong review should answer
+
+1. Can every declared parameter be resolved from `config`, `deps`, `sample`, or `cmp`?
+2. Are DAG levels stable and acyclic for the same input?
+3. Does a failed task remain isolated from downstream execution?
+4. Does the state file recover cleanly after interruption?
+5. Do the tests prove the edge cases, not just the happy path?

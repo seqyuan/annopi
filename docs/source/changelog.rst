@@ -32,7 +32,7 @@ v0.2.0 (2026-03-11)
 修正
 ~~~~
 
-* ``wrapper_generator.py`` -- local 模式改为 ``annotask local`` 子命令，
+* local 模式使用 ``ata`` 作为本地并发执行器，
   移除 local 模式下的 ``--cpu/--mem/--queue`` 等 qsubsge 专属参数
 * ``wrapper_generator.py`` -- qsubsge 模式新增 ``--hostname`` 支持
 * wrapper 脚本增加 ``chmod 755``
@@ -49,6 +49,6 @@ v0.1.0 (2026-02-27)
 * YAML 驱动的流程和项目配置
 * DAG 拓扑排序和层级编号（``1-0-``, ``2-0-``, ``2-1-`` 格式）
 * 智能参数解析（自动检测多样本/比较组模式）
-* annotask 集成（支持 local 和 qsubsge 模式）
+* 执行器集成（local 使用 ``ata``，qsubsge 使用 ``annotask qsubsge``）
 * 断点续跑（基于 ``.sign`` 文件）
 * 模块化任务管理（命名空间 + 版本管理）

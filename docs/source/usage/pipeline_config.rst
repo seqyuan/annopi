@@ -165,7 +165,7 @@ resources 配置
 **executor 选项：**
 
 * ``qsubsge`` -- 通过 annotask 提交到 SGE 集群执行
-* ``local`` -- 通过 annotask 在本地并行执行
+* ``local`` -- 通过 ata 在本地并行执行
 
 **mode 选项（仅 qsubsge）：**
 
@@ -174,6 +174,10 @@ resources 配置
 
 annotask 配置
 ~~~~~~~~~~~~~
+
+``annotask`` 配置节用于声明命令分组和并发参数。当前 ``local`` 执行器会将
+``lines``/``threads`` 映射到 ``ata -l``/``ata -t``；``qsubsge`` 执行器仍会映射到
+``annotask qsubsge``，并传递 ``project`` 及 SGE 资源参数。
 
 .. code-block:: yaml
 

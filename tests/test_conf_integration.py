@@ -2,6 +2,7 @@ import pytest
 from pathlib import Path
 from click.testing import CliRunner
 from annopi.cli.main import cli
+import yaml
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 
@@ -25,10 +26,12 @@ def test_conf_generates_scripts(tmp_path):
     lines = content.strip().split("\n")
     assert len(lines) == 3  # 3 samples
 
-    run_files = list(shell_dir.glob("1-0-cellranger.sh.run"))
-    assert len(run_files) == 1
-    run_content = run_files[0].read_text()
-    assert "annotask" in run_content
+    tasks_yml = tmp_path / "tasks.yml"
+    assert tasks_yml.exists()
+    content = tasks_yml.read_text()
+    assert "annotask qsubsge" in content
+    assert "ata -i" in content
+    assert "1-0-cellranger" in content
 
     qc_files = list(shell_dir.glob("2-0-qc.sh"))
     assert len(qc_files) == 1
@@ -169,3 +172,61 @@ def test_conf_validation_success_output(tmp_path):
     assert result.exit_code == 0
     assert "[CHECK]" in result.output
     assert "... OK" in result.output
+
+
+def test_conf_loads_task_from_local_path_reference(tmp_path):
+    runner = CliRunner()
+
+    task_dir = tmp_path / "tasks" / "local_align"
+    task_dir.mkdir(parents=True)
+    task_yml = {
+        "name": "local_align",
+        "params": {
+            "sample_name": "${sample.sample_name}",
+        },
+        "command": "echo ${sample_name}",
+        "resources": {
+            "executor": "local",
+        },
+        "annotask": {
+            "lines": 1,
+            "threads": 1,
+        },
+    }
+    (task_dir / "task.yml").write_text(yaml.dump(task_yml))
+
+    pipeline_content = """
+name: test_pipeline
+version: 1.0.0
+tasks:
+  local_align:
+    path: ./tasks/local_align
+"""
+    project_content = """
+sample:
+  - sample_name: S1
+  - sample_name: S2
+"""
+
+    pipeline_file = tmp_path / "pipeline.yml"
+    project_file = tmp_path / "project.yml"
+    pipeline_file.write_text(pipeline_content)
+    project_file.write_text(project_content)
+
+    result = runner.invoke(
+        cli,
+        [
+            "conf",
+            "-p",
+            str(pipeline_file),
+            "-c",
+            str(project_file),
+            "-o",
+            str(tmp_path / "output"),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    shell_script = tmp_path / "output" / "shell" / "1-0-local_align.sh"
+    assert shell_script.exists()
+    assert shell_script.read_text().strip().splitlines() == ["echo S1", "echo S2"]

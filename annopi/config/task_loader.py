@@ -45,6 +45,8 @@ class TaskLoader:
         for task_name, task_def in self.inline_tasks.items():
             if isinstance(task_def, dict) and "path" in task_def:
                 path_dir = Path(task_def["path"])
+                if not path_dir.is_absolute() and self.project_tasks_dir:
+                    path_dir = (self.project_tasks_dir / path_dir).resolve()
                 task_yml = path_dir / "task.yml"
                 if not task_yml.exists():
                     raise FileNotFoundError(

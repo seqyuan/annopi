@@ -1,0 +1,146 @@
+Cell Ranger 分析
+================
+
+本模块使用 Cell Ranger {{ cellranger_version|default("7.2.0") }} 对 {{ samples|length }} 个单细胞样本进行了比对和定量分析。
+
+分析概览
+--------
+
+.. list-table:: 样本信息
+   :header-rows: 1
+   :widths: 20 30 50
+
+   * - 样本编号
+     - 样本名称
+     - FASTQ 目录
+{% for sample in samples %}
+   * - {{ loop.index }}
+     - {{ sample.name }}
+     - {{ sample.fastq }}
+{% endfor %}
+
+样本质控
+--------
+
+{% for sample in samples %}
+{{ sample.name }}
+{% for _ in sample.name %}~{% endfor %}
+
+.. image:: upload/cellranger/images/{{ sample.id }}_umap.png
+   :width: 600px
+   :alt: {{ sample.name }} UMAP
+
+**关键指标：**
+
+- 估计细胞数：{{ sample.estimated_cells|default("N/A") }}
+- 平均读数/细胞：{{ sample.mean_reads_per_cell|default("N/A") }}
+- 中位基因数/细胞：{{ sample.median_genes_per_cell|default("N/A") }}
+
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+
+质控统计汇总
+------------
+
+.. csv-table:: 所有样本质控指标
+   :file: upload/cellranger/tables/metrics_summary.csv
+   :header-rows: 1
+   :widths: 20 15 15 15 15 20
+
+{% if has_aggregation %}
+聚合分析
+--------
+
+对所有样本进行了聚合分析，生成统一的表达矩阵。
+
+.. image:: upload/cellranger/images/aggregation_umap.png
+   :width: 800px
+   :alt: 聚合样本 UMAP
+
+{% endif %}
+
+分析结果文件
+------------
+
+.. raw:: html
+
+   <div class="file-browser">
+     <h3>📁 Cell Ranger 输出文件</h3>
+     <p>点击文件名可下载或预览</p>
+     <div class="file-tree" id="cellrangerFiles"></div>
+   </div>
+
+   <script>
+   // 文件树结构由 organize_report.sh 生成
+   const cellrangerFileStructure = {{ file_tree|tojson }};
+   renderFileTree(cellrangerFileStructure, document.getElementById('cellrangerFiles'));
+   </script>
+
+关键输出文件说明
+~~~~~~~~~~~~~~~~
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - 文件名
+     - 说明
+   * - ``filtered_feature_bc_matrix.h5``
+     - 过滤后的基因表达矩阵（HDF5 格式），可用于下游分析
+   * - ``barcodes.tsv.gz``
+     - 细胞 barcode 列表
+   * - ``features.tsv.gz``
+     - 基因特征列表
+   * - ``matrix.mtx.gz``
+     - 稀疏表达矩阵（Market Matrix 格式）
+   * - ``web_summary.html``
+     - Cell Ranger 生成的交互式质控报告
+   * - ``metrics_summary.csv``
+     - 质控指标汇总表
+
+分析命令
+--------
+
+{% for sample in samples %}
+**{{ sample.name }}:**
+
+.. code-block:: bash
+
+   cellranger count \
+     --id={{ sample.id }} \
+     --transcriptome={{ reference_genome|default("/ref/GRCh38") }} \
+     --fastqs={{ sample.fastq }} \
+     --sample={{ sample.id }} \
+     --localcores={{ cpu|default(8) }} \
+     --localmem={{ mem|default(64) }}
+
+{% endfor %}
+
+{% if has_aggregation %}
+**聚合分析:**
+
+.. code-block:: bash
+
+   cellranger aggr \
+     --id=aggregation \
+     --csv=aggregation.csv \
+     --normalize=mapped
+
+{% endif %}
+
+技术参数
+--------
+
+- **参考基因组**: {{ reference_genome|default("GRCh38") }}
+- **Cell Ranger 版本**: {{ cellranger_version|default("7.2.0") }}
+- **分析日期**: {{ analysis_date|default("2026-03-13") }}
+- **计算资源**: {{ cpu|default(8) }} CPU, {{ mem|default(64) }} GB 内存
+
+{% if notes %}
+备注
+----
+
+{{ notes }}
+{% endif %}

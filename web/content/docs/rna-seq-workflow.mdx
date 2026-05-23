@@ -1,0 +1,65 @@
+---
+title: RNA-seq Example Workflow
+description: A bulk RNA-seq example from sample table to normalized matrices.
+---
+
+This page describes the bulk RNA-seq example under
+`examples/rnaseq_bulk_hisat2_htseq/`. It stays intentionally practical: one
+sample table, one comparison entry, and a linear set of tasks that ends at a
+normalized matrix.
+
+## Workflow shape
+
+1. `extract_splice_sites`
+2. `align_and_count`
+3. `alignment_qc`
+4. `merge_qc`
+5. `merge_counts`
+6. `normalize_matrix`
+
+The pipeline uses a single synthetic comparison named `all_samples` to collect
+all samples into one matrix. That is an execution convenience, not a biological
+contrast.
+
+## Project inputs
+
+The example project file supplies the fields the tasks expect:
+
+- `sample_name`
+- `sample_id`
+- `condition`
+- `fq1`
+- `fq2`
+- `Para_workflow_dir`
+- `Para_genome_index`
+- `Para_gtf`
+- `Para_project_id`
+- `Para_htseq_stranded`
+
+## Files
+
+The example lives in these files:
+
+```text
+examples/rnaseq_bulk_hisat2_htseq/README.md
+examples/rnaseq_bulk_hisat2_htseq/pipeline.yml
+examples/rnaseq_bulk_hisat2_htseq/project.yml
+examples/rnaseq_bulk_hisat2_htseq/tasks/*/task.yml
+```
+
+## How to run it
+
+```bash
+annopi conf \
+  -p examples/rnaseq_bulk_hisat2_htseq/pipeline.yml \
+  -c examples/rnaseq_bulk_hisat2_htseq/project.yml \
+  -o ./demo-rnaseq
+
+annopi run -o ./demo-rnaseq
+```
+
+## What this example is good for
+
+- a compact bulk RNA-seq walkthrough
+- a concrete reference for Layer 2 comparison expansion
+- a starting point for production HISAT2 / samtools / HTSeq runs

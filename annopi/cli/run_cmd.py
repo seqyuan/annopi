@@ -1,66 +1,77 @@
 import subprocess
 import sys
-import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import click
 
-from annopi.config.pipeline_parser import parse_pipeline_config
-from annopi.executor.dag_builder import DAGBuilder
-from annopi.executor.process_monitor import ProcessMonitor
-from annopi.executor.task_scheduler import TaskScheduler
-from annopi.state.log_manager import LogManager
-from annopi.state.sign_checker import SignChecker
+from annopi.state.tasks_state import TasksState
 
 
-def run_pipeline(pipeline_path: str, config_path: str, outdir: str, interval: int):
-    pipeline = parse_pipeline_config(Path(pipeline_path))
-    shell_dir = Path(outdir) / "shell"
+def _run_task(numbered_name: str, runcmd: str, state: TasksState, shell_dir: Path) -> str:
+    """在线程里执行单个任务，返回 'done' 或 'failed'。"""
+    state.update_status(numbered_name, "running")
+    result = subprocess.run(runcmd, shell=True, cwd=shell_dir.parent)
+    if result.returncode == 0:
+        state.write_sign(numbered_name, shell_dir)
+        state.update_status(numbered_name, "done")
+        return "done"
+    else:
+        state.update_status(numbered_name, "failed")
+        return "failed"
 
-    if not shell_dir.exists():
-        click.echo("Error: shell directory not found. Run 'annopi conf' first.")
+
+def run_pipeline(outdir: str):
+    outdir = Path(outdir)
+    tasks_path = outdir / "tasks.yml"
+    shell_dir = outdir / "shell"
+
+    if not tasks_path.exists():
+        click.echo("Error: tasks.yml not found. Run 'annopi conf' first.")
         sys.exit(1)
 
-    task_names = list(pipeline.tasks.keys())
-    dag = DAGBuilder(task_names, pipeline.dependencies)
-    numbered_names = dag.get_numbered_names()
+    state = TasksState(tasks_path)
+    # 启动时根据 .sign 文件修正状态，处理上次中断的 running 任务
+    state.refresh_from_signs(shell_dir)
 
-    log = LogManager(shell_dir / "pipeline.log")
-    log.init_tasks(list(numbered_names.values()))
-    sign_checker = SignChecker(shell_dir)
-    process_monitor = ProcessMonitor()
+    if state.is_all_done():
+        click.echo("All tasks already done.")
+        sys.exit(0)
 
-    scheduler = TaskScheduler(dag, log, sign_checker, process_monitor)
+    click.echo(f"Starting pipeline with {len(state.get_tasks())} tasks...")
 
-    click.echo(f"Starting pipeline with {len(task_names)} tasks...")
+    futures: dict = {}
 
-    scheduler.refresh_statuses()
+    with ThreadPoolExecutor() as executor:
+        while True:
+            if state.is_all_done():
+                click.echo("All tasks completed successfully.")
+                sys.exit(0)
 
-    while True:
-        if scheduler.is_all_done():
-            click.echo("All tasks completed successfully.")
-            sys.exit(0)
+            if state.has_failed() and not state.has_running():
+                tasks = state.get_tasks()
+                failed = [n for n, t in tasks.items() if t["status"] == "failed"]
+                click.echo(f"Pipeline stopped. Failed: {', '.join(failed)}")
+                sys.exit(1)
 
-        if scheduler.has_failed() and not scheduler.has_running():
-            entries = log.read_all()
-            failed = [k for k, v in entries.items() if v.status in ("failed", "blocked")]
-            click.echo(f"Pipeline stopped. Failed/blocked tasks: {', '.join(failed)}")
-            sys.exit(1)
+            # 提交所有 ready 的任务
+            for numbered_name in state.get_ready():
+                if numbered_name in futures:
+                    continue
+                runcmd = state.get_tasks()[numbered_name]["runcmd"]
+                click.echo(f"Launching {numbered_name}...")
+                future = executor.submit(_run_task, numbered_name, runcmd, state, shell_dir)
+                futures[numbered_name] = future
 
-        ready = scheduler.get_ready_tasks()
-        for task_name in ready:
-            numbered_name = numbered_names[task_name]
-            run_script = shell_dir / f"{numbered_name}.sh.run"
-            if not run_script.exists():
-                click.echo(f"Warning: {run_script} not found, skipping")
-                continue
+            # 等待任意一个完成再继续循环
+            if futures:
+                done_iter = as_completed(list(futures.values()), timeout=1)
+                try:
+                    next(done_iter)
+                except StopIteration:
+                    pass
+                except TimeoutError:
+                    pass
 
-            click.echo(f"Launching {numbered_name}...")
-            proc = subprocess.Popen(
-                ["bash", str(run_script)],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            log.update(numbered_name, status="running", pid=proc.pid)
-
-        time.sleep(interval)
+            # 清理已完成的 future
+            futures = {n: f for n, f in futures.items() if not f.done()}

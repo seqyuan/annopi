@@ -246,7 +246,7 @@ annopi 使用三类配置文件，分别由不同角色编写：
 
    my_project/shell/
    ├── 1-0-alignment.sh           # 每个样本一行命令
-   ├── 1-0-alignment.sh.run       # annotask 包装脚本
+   ├── 1-0-alignment.sh.run       # qsubsge/annotask 包装脚本
    ├── 2-0-qc.sh
    └── 2-0-qc.sh.run
 
@@ -264,7 +264,7 @@ annopi 使用三类配置文件，分别由不同角色编写：
 注意：``${deps.bwa_mem2}`` 已被替换为 pipeline.yml 覆盖后的路径 ``/usr/local/bin/bwa-mem2``，
 ``${deps.samtools}`` 使用了 task.yml 的默认值 ``/opt/samtools-1.19/bin/samtools``。
 
-**1-0-alignment.sh.run** -- annotask 包装脚本：
+**1-0-alignment.sh.run** -- qsubsge/annotask 包装脚本：
 
 .. code-block:: bash
 
@@ -304,12 +304,12 @@ annopi 按 DAG 依赖关系自动调度：
    ├── 1-0-alignment.sh
    ├── 1-0-alignment.sh.run
    ├── 1-0-alignment.sh.sign        # alignment 完成后出现
-   ├── 1-0-alignment.sh.log         # annotask 执行日志
+   ├── 1-0-alignment.sh.log         # qsubsge/annotask 执行日志
    ├── 2-0-qc.sh
    ├── 2-0-qc.sh.run
    ├── 2-0-qc.sh.sign              # qc 完成后出现
    ├── 2-0-qc.sh.log
-   └── pipeline.log                 # annopi 状态日志
+   └── tasks.yml                    # annopi 状态和时间记录
 
 断点续跑
 --------

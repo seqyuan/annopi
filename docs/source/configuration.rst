@@ -52,10 +52,7 @@ run 流程
        ↓
    调度循环（每 interval 秒轮询）:
      1. .sign 存在                         → done
-     2. log 中有 pid 且进程活着             → running
-     3. log 中有 pid 但进程已死 + 无 .sign  → failed
-     4. pending + 依赖全部 done             → 启动任务
-     5. 依赖中有 failed                     → blocked
+     2. pending + 依赖全部 done             → 启动任务
        ↓
    退出条件:
      - 所有任务 done → 成功退出(0)
@@ -71,9 +68,9 @@ run 流程
    │   ├── 1-0-cellranger.sh
    │   ├── 1-0-cellranger.sh.run
    │   ├── 1-0-cellranger.sh.sign    # 成功标记
-   │   ├── 1-0-cellranger.sh.log     # annotask 日志
-   │   ├── 1-0-cellranger.sh.db      # annotask 数据库
-   │   └── pipeline.log              # annopi 状态日志
+   │   ├── 1-0-cellranger.sh.log     # 执行器日志
+   │   ├── 1-0-cellranger.sh.db      # qsubsge/annotask 数据库（local/ata 无此文件）
+   │   └── tasks.yml                 # annopi 状态和时间记录
    ├── process/                  # 各任务输出
    │   ├── cellranger/
    │   └── qc/
@@ -82,8 +79,8 @@ run 流程
    ├── pipeline.yml
    └── project.yml
 
-与 annotask 的关系
-------------------
+与执行器的关系
+--------------
 
 annopi 是流程编排层，负责：
 
@@ -92,10 +89,14 @@ annopi 是流程编排层，负责：
 * 生成多样本脚本
 * 按拓扑顺序调度任务
 
-`annotask <https://github.com/seqyuan/annotask>`_ 是任务执行层，负责：
+本地任务执行层使用 ``ata``，负责：
 
 * 将多行脚本拆分为并行子任务
-* 控制并发数和资源分配
-* 自动重试和内存自适应
-* 提交到本地或 SGE 集群执行
+* 按 ``annotask.lines`` 分组
+* 按 ``annotask.threads`` 控制本地并发数
+
+`annotask <https://github.com/seqyuan/annotask>`_ 仍用于 ``qsubsge`` 执行模式，负责：
+
+* 提交到 SGE 集群执行
+* 控制集群资源参数
 * 记录子任务状态到 SQLite 数据库

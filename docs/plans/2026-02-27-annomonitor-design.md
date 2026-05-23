@@ -20,11 +20,11 @@ annopi 是一个生信分析流程组织框架，使用 Poetry 管理、Click �
 | 状态文件 | `.sign` 文件在脚本所在目录 |
 | 生成脚本位置 | `./shell/` |
 | 任务输出 | `./process/` |
-| 日志 | `pipeline.log` 记录基础信息（任务名、状态、PID、时间） |
+| 状态管理 | `tasks.yml` 记录任务状态、起止时间 |
 | 参数传递 | 任务 YAML 中定义参数映射 |
 | 多样本检测 | 智能检测，根据 `${sample.*}` 引用自动判断 |
 | DAG 编号 | `{层级}-{层内序号}-{任务名}`，如 `1-0-cellranger` |
-| 任务状态 | pending / running / done / failed / blocked |
+| 任务状态 | pending / running / done / failed |
 
 ## 架构：分层模块化
 
@@ -50,13 +50,10 @@ annopi/
 │   │   └── param_resolver.py      # 参数映射和模板渲染
 │   ├── executor/                   # 执行调度层
 │   │   ├── __init__.py
-│   │   ├── dag_builder.py         # 构建任务依赖 DAG
-│   │   ├── task_scheduler.py      # 动态调度任务执行
-│   │   └── process_monitor.py     # 监控 annotask 进程状态
+│   │   └── dag_builder.py         # 构建任务依赖 DAG
 │   ├── state/                      # 状态管理层
 │   │   ├── __init__.py
-│   │   ├── log_manager.py         # 维护 pipeline.log
-│   │   └── sign_checker.py        # 检查 .sign 文件
+│   │   └── tasks_state.py         # 管理 tasks.yml 状态文件
 │   ├── modules/                    # 模块管理层
 │   │   ├── __init__.py
 │   │   ├── installer.py           # 从 Git 安装任务模块
@@ -101,11 +98,9 @@ annopi run -p pipeline.yml -c project.yml [--interval 30]
 dag_builder 构建 DAG
     ↓
 调度循环（每 interval 秒轮询）:
-  1. .sign 存在                         → done，更新 log
-  2. log 中有 pid 且进程活着             → running
-  3. log 中有 pid 但进程已死 + 无 .sign  → failed
-  4. pending + 依赖全部 done             → 启动任务，记录 pid
-  5. 依赖中有 failed                     → blocked
+  1. .sign 存在                         → done，更新 tasks.yml
+  2. pending + 依赖全部 done             → 启动任务，记录 start_time
+  3. 任务完成                           → 记录 end_time
     ↓
 退出条件:
   - 所有任务 done        → 成功退出(0)
@@ -322,7 +317,7 @@ project_root/
 │   ├── 1-0-cellranger.sh.sign
 │   ├── 2-0-qc.sh
 │   ├── 2-0-qc.sh.run
-│   └── pipeline.log
+│   └── tasks.yml                  # 任务状态和时间记录
 ├── process/                       # 各任务输出
 │   ├── cellranger/
 │   └── qc/
@@ -347,14 +342,25 @@ annopi install /local/path/to/namespace/modulename
 annopi install github.com/user/repo/taskname --update
 ```
 
-## pipeline.log 格式
+## tasks.yml 格式
 
-```
-task_name            status   pid    start_time           end_time
-1-0-cellranger       done     12345  2026-02-27 10:00:00  2026-02-27 12:30:00
-2-0-qc               running  12389  2026-02-27 12:31:00  -
-2-1-statistics        running  12390  2026-02-27 12:31:00  -
-3-0-merge            pending  -      -                    -
+```yaml
+tasks:
+  1-0-cellranger:
+    status: done
+    runcmd: annotask local -i shell/1-0-cellranger.sh -l 1 -t 4
+    depends: []
+    start_time: "2026-02-27 10:00:00"
+    end_time: "2026-02-27 12:30:00"
+  2-0-qc:
+    status: running
+    runcmd: annotask local -i shell/2-0-qc.sh -l 1 -t 2
+    depends: ["1-0-cellranger"]
+    start_time: "2026-02-27 12:31:00"
+  3-0-merge:
+    status: pending
+    runcmd: annotask local -i shell/3-0-merge.sh -l 1 -t 1
+    depends: ["2-0-qc"]
 ```
 
 ## 断点续跑

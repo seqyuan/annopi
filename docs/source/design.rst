@@ -267,17 +267,17 @@ annopi 的运行状态完全体现在文件系统中，用户 ``ls`` 一下就�
 
    shell/
    ├── 1-0-cellranger.sh           # 多行命令脚本
-   ├── 1-0-cellranger.sh.run       # annotask 包装脚本
+   ├── 1-0-cellranger.sh.run       # 执行器包装脚本（local 用 ata，qsubsge 用 annotask）
    ├── 1-0-cellranger.sh.sign      # 存在 = 已完成
-   ├── 1-0-cellranger.sh.log       # annotask 执行日志
+   ├── 1-0-cellranger.sh.log       # 执行器日志
    ├── 2-0-qc.sh
    ├── 2-0-qc.sh.run
-   └── pipeline.log                # annopi 状态日志
+   └── tasks.yml                   # annopi 状态和时间记录
 
 - 文件名 ``1-0-cellranger.sh`` 从名字就能看出层级（1）、序号（0）、任务名（cellranger）
 - ``.sh.sign`` 文件存在就是完成了，不存在就是没完成
 - ``.sh`` 是人可读的完整 shell 脚本，可以直接手动执行
-- ``pipeline.log`` 记录任务名、状态、PID、起止时间
+- ``tasks.yml`` 记录任务状态、依赖关系、起止时间
 
 不需要数据库，不需要查日志，不需要运行命令 -- ``ls`` 就够了。
 

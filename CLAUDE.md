@@ -7,17 +7,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 annopi is a Python-based bioinformatics workflow orchestration framework. It uses Poetry for package management and Click for CLI. The underlying task scheduler is [annotask](https://github.com/seqyuan/annotask) (Go binary), which handles parallel task execution with local and SGE cluster support.
 
 Design document: `docs/plans/2026-02-27-annopi-design.md`
+Module development guide: `docs/MODULE_DEVELOPMENT.md`
 
 ## Architecture: Layered Modular
 
 ```
 annopi/
-├── cli/           # Click CLI: conf, run, install
+├── cli/           # Click CLI: conf, run, install, report
 ├── config/        # 配置解析: project_parser, pipeline_parser, task_loader
-├── generator/     # 脚本生成: script_generator, wrapper_generator, param_resolver
-├── executor/      # 执行调度: dag_builder, task_scheduler, process_monitor
-├── state/         # 状态管理: log_manager, sign_checker
+├── generator/     # 脚本生成: script_generator, tasks_yml_generator, param_resolver
+├── executor/      # 执行调度: dag_builder
+├── state/         # 状态管理: tasks_state
 ├── modules/       # 模块管理: installer, version_manager, namespace_resolver
+├── report/        # 报告生成: template_renderer
 └── utils/
 ```
 
@@ -32,9 +34,9 @@ annopi/
 - 脚本按 DAG 层级编号: `1-0-cellranger.sh`, `2-0-qc.sh`, `2-1-statistics.sh`
 - 每个任务生成三类文件: `.sh`(多行命令), `.sh.run`(annotask 包装), `.sh.sign`(成功标记)
 - 目录约定: `./shell/`(脚本), `./process/`(任务输出), `./upload/`(整理后输出)
-- 状态: pending → running → done / failed / blocked
-- `pipeline.log` 统一记录任务名、状态、PID、起止时间
-- 断点续跑: 检查 `.sign` 文件跳过已完成任务
+- 状态: pending → running → done / failed (4种状态)
+- `tasks.yml` 记录任务状态、依赖关系、起止时间 (start_time/end_time)
+- 断点续跑: `.sign` 文件是最终权威，启动时 `refresh_from_signs()` 同步状态
 
 ### Parameter Resolution
 

@@ -1,0 +1,24 @@
+name: merge_counts
+version: 0.1.0
+description: Merge per-sample HTSeq counts into a gene-by-sample matrix.
+
+deps:
+  - name: python
+    default: /usr/bin/python3
+
+params:
+  sample_names: ${cmp.case_samples.sample_name}
+  outdir: ./process/merge_counts/${cmp.name}
+  script: ${config.Para.Para_workflow_dir}/tasks/merge_counts/merge_counts.py
+
+command: ${deps.python} ${script} --samples ${sample_names} --input-dir ./process/align_and_count --outdir ${outdir}
+
+resources:
+  cpu: 1
+  mem: 8
+  executor: local
+
+annotask:
+  lines: 1
+  threads: 1
+  project: ${config.Para.Para_project_id}

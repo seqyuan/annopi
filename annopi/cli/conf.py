@@ -10,29 +10,26 @@ from annopi.config.validator import Validator
 from annopi.executor.dag_builder import DAGBuilder
 from annopi.generator.param_resolver import ParamResolver
 from annopi.generator.script_generator import ScriptGenerator
-from annopi.generator.wrapper_generator import WrapperGenerator
+from annopi.generator.tasks_yml_generator import TasksYmlGenerator
 
 
 def run_conf(pipeline_path: str, config_path: str, outdir: str):
     project = parse_project_config(Path(config_path))
     pipeline = parse_pipeline_config(Path(pipeline_path))
 
-    # Collect deps from tasks and pipeline
     loader = TaskLoader(
         inline_tasks=pipeline.tasks,
         imports=pipeline.imports,
         project_tasks_dir=Path(config_path).parent,
     )
+    loaded_tasks = loader.load_all()
     merged_deps, deps_source_map = loader.collect_deps(pipeline.deps)
 
-    # Validation phase
+    # Validation
     validator = Validator()
-
-    # Validate each task
-    for task_name, task_def in pipeline.tasks.items():
+    for task_name, task_def in loaded_tasks.items():
         validator.validate_task_format(task_name, task_def)
 
-        # Validate deps references
         undeclared = validator.validate_deps_declared(
             task_def.get("command", ""),
             task_def.get("params", {}),
@@ -43,7 +40,6 @@ def run_conf(pipeline_path: str, config_path: str, outdir: str):
                 f"task '{task_name}': ${{deps.{dep_name}}} is not declared"
             )
 
-        # Validate config references
         invalid_configs = validator.validate_config_refs(
             task_def.get("command", ""),
             task_def.get("params", {}),
@@ -54,7 +50,6 @@ def run_conf(pipeline_path: str, config_path: str, outdir: str):
                 f"task '{task_name}': ${{config.{ref}}} field not found"
             )
 
-        # Validate sample references
         invalid_samples = validator.validate_sample_refs(
             task_def.get("command", ""),
             task_def.get("params", {}),
@@ -65,35 +60,34 @@ def run_conf(pipeline_path: str, config_path: str, outdir: str):
                 f"task '{task_name}': ${{sample.{field}}} field not found in any sample"
             )
 
-    # Validate deps paths
     validator.validate_deps_paths(merged_deps, deps_source_map)
 
-    # Add success checks
-    for task_name in pipeline.tasks:
+    for task_name in loaded_tasks:
         validator.checks.append(f"task '{task_name}' ... OK")
-
     for dep_name, dep_path in merged_deps.items():
         source = deps_source_map.get(dep_name, "unknown")
         validator.checks.append(f"deps '{dep_name}' ... {dep_path} (from {source})")
 
-    # Print all results
     validator.print_results()
-
-    # Exit if errors
     if validator.has_errors():
         sys.exit(1)
 
     resolver = ParamResolver(project.raw, deps=merged_deps)
 
-    task_names = list(pipeline.tasks.keys())
+    task_names = list(loaded_tasks.keys())
     dag = DAGBuilder(task_names, pipeline.dependencies)
     numbered_names = dag.get_numbered_names()
 
     shell_dir = Path(outdir) / "shell"
     script_gen = ScriptGenerator(shell_dir)
-    wrapper_gen = WrapperGenerator(shell_dir)
+    tasks_yml_gen = TasksYmlGenerator(
+        Path(outdir),
+        local_runner=merged_deps.get("ata"),
+    )
 
-    for task_name, task_def in pipeline.tasks.items():
+    tasks_meta = []
+
+    for task_name, task_def in loaded_tasks.items():
         numbered_name = numbered_names[task_name]
         params = task_def.get("params", {})
         command_template = task_def.get("command", "").strip()
@@ -101,20 +95,33 @@ def run_conf(pipeline_path: str, config_path: str, outdir: str):
         annotask_opts = task_def.get("annotask", {})
         group_by = task_def.get("group_by")
 
-        # Resolve ${config.*} references in annotask options
-        resolved_annotask_opts = {}
-        for k, v in annotask_opts.items():
-            resolved_annotask_opts[k] = resolver.resolve_string(str(v))
-        annotask_opts = resolved_annotask_opts
+        # Resolve ${config.*} in annotask options
+        resolved_annotask_opts = {
+            k: resolver.resolve_string(str(v)) for k, v in annotask_opts.items()
+        }
 
-        expanded_params_list = resolver.expand(params, group_by=group_by)
-
-        commands = []
-        for resolved_params in expanded_params_list:
-            cmd = resolver.render_command(command_template, resolved_params)
-            commands.append(cmd)
-
+        expanded_params_list = resolver.expand(
+            params,
+            group_by=group_by,
+            command=command_template,
+        )
+        commands = [
+            resolver.render_command(command_template, p) for p in expanded_params_list
+        ]
         script_gen.generate_task_script(numbered_name, commands)
-        wrapper_gen.generate_wrapper(numbered_name, resources, annotask_opts)
 
-    click.echo(f"Generated {len(pipeline.tasks)} task scripts in {shell_dir}")
+        # 依赖转换为 numbered_name
+        raw_deps = pipeline.dependencies.get(task_name, [])
+        numbered_deps = [numbered_names[d] for d in raw_deps]
+
+        tasks_meta.append({
+            "numbered_name": numbered_name,
+            "resources": resources,
+            "annotask_opts": resolved_annotask_opts,
+            "depends": numbered_deps,
+        })
+
+    tasks_yml_gen.generate(pipeline.name, tasks_meta, shell_dir)
+
+    click.echo(f"Generated {len(loaded_tasks)} task scripts in {shell_dir}")
+    click.echo(f"Generated tasks.yml in {Path(outdir)}")

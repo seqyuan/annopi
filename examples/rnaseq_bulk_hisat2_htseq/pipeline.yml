@@ -1,0 +1,40 @@
+name: rnaseq_bulk_hisat2_htseq
+version: 0.1.0
+
+deps:
+  python: /usr/bin/python3
+  hisat2_extract_splice_sites: /opt/hisat2-2.2.1/hisat2_extract_splice_sites.py
+  hisat2: /opt/hisat2-2.2.1/hisat2
+  samtools: /opt/samtools-1.20/bin/samtools
+  htseq_count: /opt/miniconda3/envs/rnaseq/bin/htseq-count
+
+tasks:
+  extract_splice_sites:
+    path: ./tasks/extract_splice_sites
+
+  align_and_count:
+    path: ./tasks/align_and_count
+
+  alignment_qc:
+    path: ./tasks/alignment_qc
+
+  merge_qc:
+    path: ./tasks/merge_qc
+
+  merge_counts:
+    path: ./tasks/merge_counts
+
+  normalize_matrix:
+    path: ./tasks/normalize_matrix
+
+dependencies:
+  align_and_count:
+    - extract_splice_sites
+  alignment_qc:
+    - align_and_count
+  merge_qc:
+    - alignment_qc
+  merge_counts:
+    - align_and_count
+  normalize_matrix:
+    - merge_counts

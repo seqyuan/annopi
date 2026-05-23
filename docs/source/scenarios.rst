@@ -205,7 +205,7 @@ Scenarios
    ├── 2-0-qc.sh.run
    ├── 3-0-bindiff.sh
    ├── 3-0-bindiff.sh.run
-   └── pipeline.log
+   └── tasks.yml
 
 ``1-0-cellranger.sh`` 内容（每个样本一行命令）：
 

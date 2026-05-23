@@ -1,0 +1,35 @@
+version: 1.0.0
+product: bulk-rnaseq
+
+sample:
+  - sample_name: WT_1
+    sample_id: WT001
+    condition: wt
+    fq1: /data/rnaseq/WT_1_R1.fastq.gz
+    fq2: /data/rnaseq/WT_1_R2.fastq.gz
+
+  - sample_name: WT_2
+    sample_id: WT002
+    condition: wt
+    fq1: /data/rnaseq/WT_2_R1.fastq.gz
+    fq2: /data/rnaseq/WT_2_R2.fastq.gz
+
+  - sample_name: KO_1
+    sample_id: KO001
+    condition: ko
+    fq1: /data/rnaseq/KO_1_R1.fastq.gz
+    fq2: /data/rnaseq/KO_1_R2.fastq.gz
+
+cmp:
+  - name: all_samples
+    case: [WT_1, WT_2, KO_1]
+    control: []
+
+Para:
+  Para_workflow_dir: /Volumes/data/github/seqyuan/annopi/examples/rnaseq_bulk_hisat2_htseq
+  Para_genome_index: /ref/hisat2/Oryza_sativa_v7
+  Para_gtf: /ref/annotation/Oryza_sativa_v7.gtf
+  Para_project_id: DEMO-RNA-001
+  Para_htseq_stranded: "no"
+  Para_align_cpu: 8
+  Para_matrix_name: all_samples

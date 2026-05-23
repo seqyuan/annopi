@@ -135,8 +135,8 @@ class ParamResolver:
             groups.setdefault(key, []).append(s)
         return groups
 
-    def detect_mode(self, params: dict[str, str]) -> str:
-        all_values = " ".join(str(v) for v in params.values())
+    def detect_mode(self, params: dict[str, str], command: str = "") -> str:
+        all_values = " ".join([*(str(v) for v in params.values()), command])
         has_sample = "${sample." in all_values or "${sample[" in all_values
         has_cmp = "${cmp." in all_values
 
@@ -148,8 +148,13 @@ class ParamResolver:
             return "cmp"
         return "single"
 
-    def expand(self, params: dict[str, str], group_by: str | None = None) -> list[dict[str, str]]:
-        mode = self.detect_mode(params)
+    def expand(
+        self,
+        params: dict[str, str],
+        group_by: str | None = None,
+        command: str = "",
+    ) -> list[dict[str, str]]:
+        mode = self.detect_mode(params, command)
         self._current_group_by = group_by
 
         if mode == "single":
@@ -164,7 +169,10 @@ class ParamResolver:
             for sample in self.samples:
                 resolved = {}
                 skip = False
-                for k, v in params.items():
+                raw_values = dict(params)
+                if command:
+                    raw_values["__annopi_command__"] = command
+                for k, v in raw_values.items():
                     s = str(v)
                     s = self.resolve_string(s)
                     # Resolve optional blocks before regular substitution
@@ -195,7 +203,10 @@ class ParamResolver:
             results = []
             for cmp in self.comparisons:
                 resolved = {}
-                for k, v in params.items():
+                raw_values = dict(params)
+                if command:
+                    raw_values["__annopi_command__"] = command
+                for k, v in raw_values.items():
                     s = str(v)
                     s = self.resolve_string(s)
                     # Resolve optional blocks for cmp
@@ -253,8 +264,10 @@ class ParamResolver:
         return []
 
     def render_command(self, command: str, resolved_params: dict[str, str]) -> str:
-        result = command
+        result = resolved_params.get("__annopi_command__", command)
         for k, v in resolved_params.items():
+            if k.startswith("__annopi_"):
+                continue
             result = result.replace(f"${{{k}}}", str(v))
         # Also resolve ${deps.xxx} in command
         result = self.resolve_string(result)

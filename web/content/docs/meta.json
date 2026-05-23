@@ -1,0 +1,5 @@
+{
+  "title": "annopi",
+  "defaultOpen": true,
+  "pages": ["index", "deep-code-review", "rna-seq-workflow"]
+}

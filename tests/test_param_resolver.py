@@ -42,10 +42,20 @@ def test_detect_sample_mode(project_config):
     assert resolver.detect_mode(params) == "sample"
 
 
+def test_detect_sample_mode_from_command(project_config):
+    resolver = ParamResolver(project_config)
+    assert resolver.detect_mode({}, "echo ${sample.sample_name}") == "sample"
+
+
 def test_detect_cmp_mode(project_config):
     resolver = ParamResolver(project_config)
     params = {"case": "${cmp.case}", "control": "${cmp.control}"}
     assert resolver.detect_mode(params) == "cmp"
+
+
+def test_detect_cmp_mode_from_command(project_config):
+    resolver = ParamResolver(project_config)
+    assert resolver.detect_mode({}, "echo ${cmp.case}") == "cmp"
 
 
 def test_detect_single_mode(project_config):
@@ -92,6 +102,20 @@ def test_render_command(project_config):
     resolved_params = {"name": "0H", "ref": "/path/to/ref"}
     result = resolver.render_command(command, resolved_params)
     assert result == "cellranger count --id=0H --ref=/path/to/ref"
+
+
+def test_render_direct_sample_refs_in_command(project_config):
+    resolver = ParamResolver(project_config)
+    expanded = resolver.expand({}, command="echo ${sample.sample_name}")
+    commands = [resolver.render_command("echo ${sample.sample_name}", p) for p in expanded]
+    assert commands == ["echo 0H", "echo 24H", "echo 48H"]
+
+
+def test_render_direct_cmp_refs_in_command(project_config):
+    resolver = ParamResolver(project_config)
+    expanded = resolver.expand({}, command="echo ${cmp.case} ${cmp.control}")
+    commands = [resolver.render_command("echo ${cmp.case} ${cmp.control}", p) for p in expanded]
+    assert commands == ["echo Perfu24h CTRL", "echo Perfu48h CTRL"]
 
 
 def test_resolve_deps_param():

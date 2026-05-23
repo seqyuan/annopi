@@ -1,0 +1,34 @@
+name: align_and_count
+version: 0.1.0
+description: Align paired-end RNA-seq reads with HISAT2 and count genes with HTSeq.
+
+deps:
+  - name: hisat2
+    default: /opt/hisat2-2.2.1/hisat2
+  - name: samtools
+    default: /opt/samtools-1.20/bin/samtools
+  - name: htseq_count
+    default: /opt/miniconda3/envs/rnaseq/bin/htseq-count
+
+params:
+  sample_name: ${sample.sample_name}
+  fq1: ${sample.fq1}
+  fq2: ${sample.fq2}
+  genome_index: ${config.Para.Para_genome_index}
+  gtf: ${config.Para.Para_gtf}
+  stranded: ${config.Para.Para_htseq_stranded}
+  cpu: ${config.Para.Para_align_cpu}
+  splice_sites: ./process/extract_splice_sites/splicesites.txt
+  outdir: ./process/align_and_count/${sample.sample_name}
+
+command: bash -euo pipefail -c 'mkdir -p ${outdir} && ${deps.hisat2} -x ${genome_index} -p ${cpu} --dta --known-splicesite-infile ${splice_sites} -1 ${fq1} -2 ${fq2} 2> ${outdir}/${sample_name}.hisat2.stderr | ${deps.samtools} sort -@ ${cpu} -m 768M -o ${outdir}/${sample_name}.bam && ${deps.samtools} index -c ${outdir}/${sample_name}.bam && ${deps.htseq_count} -i gene_id -t exon -r pos -f bam -s ${stranded} -a 10 -q -c ${outdir}/${sample_name}.htseq.count.tsv ${outdir}/${sample_name}.bam ${gtf} > ${outdir}/${sample_name}.htseq.stdout 2> ${outdir}/${sample_name}.htseq.stderr'
+
+resources:
+  cpu: 8
+  mem: 32
+  executor: local
+
+annotask:
+  lines: 1
+  threads: 2
+  project: ${config.Para.Para_project_id}

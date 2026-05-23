@@ -1,0 +1,33 @@
+---
+title: Overview
+description: How annopi turns YAML inputs into generated shell scripts and a DAG-backed run.
+---
+
+annopi separates workflow intent from execution details. You describe the
+module, the project, and the pipeline, then let the generator resolve the
+inputs into ordered shell scripts.
+
+## The three config layers
+
+| File | Owner | Purpose |
+| --- | --- | --- |
+| `task.yml` | module author | command template, defaults, and resource hints |
+| `pipeline.yml` | workflow designer | task wiring, dependency overrides, and environment paths |
+| `project.yml` | project runner | sample table, comparison groups, and global parameters |
+
+## Runtime flow
+
+1. `annopi conf` validates the config set and writes shell scripts.
+2. `annopi run` walks the DAG and executes tasks in level order.
+   `resources.executor: local` uses `ata`; `resources.executor: qsubsge` still uses `annotask qsubsge`.
+3. `.sh.sign` files mark completed tasks so runs can resume without replaying finished steps.
+
+```bash
+annopi conf -p pipeline.yml -c project.yml -o ./output
+annopi run -o ./output
+```
+
+## What to read next
+
+- [Deep Code Review](./deep-code-review)
+- [RNA-seq Example Workflow](./rna-seq-workflow)

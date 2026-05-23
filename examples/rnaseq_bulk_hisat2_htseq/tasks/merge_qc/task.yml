@@ -1,0 +1,24 @@
+name: merge_qc
+version: 0.1.0
+description: Merge per-sample QC tables into one matrix.
+
+deps:
+  - name: python
+    default: /usr/bin/python3
+
+params:
+  sample_names: ${cmp.case_samples.sample_name}
+  outdir: ./process/merge_qc/${cmp.name}
+  script: ${config.Para.Para_workflow_dir}/tasks/merge_qc/merge_qc.py
+
+command: ${deps.python} ${script} --samples ${sample_names} --input-dir ./process/alignment_qc --outdir ${outdir}
+
+resources:
+  cpu: 1
+  mem: 8
+  executor: local
+
+annotask:
+  lines: 1
+  threads: 1
+  project: ${config.Para.Para_project_id}
